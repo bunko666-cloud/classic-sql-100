@@ -1,0 +1,43 @@
+# Ch9–Ch10 雙引擎結果一致性核對（2026-12-13 19:17 臺北，rocky2 PG 19.0 × Oracle 26ai Free）
+# 方法：psql --csv（分隔 |，解析 CSV 引號）× SQL*Plus SET MARKUP CSV ON DELIMITER | QUOTE OFF，同名 ### 標籤逐列比對；數值正規化、[NULL] = 空字串、t/f = TRUE/FALSE、JSON 文字忽略字串外空白。
+# 引擎專屬標籤（-pg / -ora 結尾：執行計畫、錯誤示範、估計值）不比對。多連線實測（scripts/ch09_concurrency_demo.sh）另列於最後。
+
+## Chapter 9
+Q81: MATCH (pg 4 列 / ora 4 列)
+Q82: MATCH (pg 1 列 / ora 1 列)
+Q83-p1: MATCH (pg 5 列 / ora 5 列)
+Q83-p2: MATCH (pg 5 列 / ora 5 列)
+Q83-p3: MATCH (pg 5 列 / ora 5 列)
+Q83-offset: MATCH (pg 5 列 / ora 5 列)
+Q84: MATCH (pg 1 列 / ora 1 列)
+Q85: MATCH (pg 1 列 / ora 1 列)
+Q86: MATCH (pg 4 列 / ora 4 列)
+Q87: MATCH (pg 1 列 / ora 1 列)
+Q87-indexed-rows: MATCH (pg 1 列 / ora 1 列)
+Q88-or: MATCH (pg 7 列 / ora 7 列)
+Q88-union: MATCH (pg 7 列 / ora 7 列)
+Q89: MATCH (pg 3 列 / ora 3 列)
+Q90-seed-check: MATCH (pg 27 列 / ora 27 列)
+
+## Chapter 10
+Q91: MATCH (pg 3 列 / ora 3 列)
+Q91-summary: MATCH (pg 5 列 / ora 5 列)
+Q92: MATCH (pg 8 列 / ora 8 列)
+Q93-alloc: MATCH (pg 5 列 / ora 5 列)
+Q93: MATCH (pg 3 列 / ora 3 列)
+Q94: MATCH (pg 1 列 / ora 1 列)
+Q95: MATCH (pg 2 列 / ora 2 列)
+Q95-alternate: MATCH (pg 6 列 / ora 6 列)
+Q96: MATCH (pg 5 列 / ora 5 列)
+Q97: MATCH (pg 7 列 / ora 7 列)
+Q97-summary: MATCH (pg 3 列 / ora 3 列)
+Q98: MATCH (pg 2 列 / ora 2 列)
+Q99-before: MATCH (pg 11 列 / ora 11 列)
+Q99-after: MATCH (pg 11 列 / ora 11 列)
+Q100: MATCH (pg 1 列 / ora 1 列)
+Q100-seed-check: MATCH (pg 25 列 / ora 25 列)
+
+## 多連線實測（Worker 取得的 job_id）
+Q81-concurrency: PG A=[2,8] B=[10,1] / ORA A=[2,8] B1=[10,1] B2(BULK COLLECT LIMIT 2)=[10,1] → MATCH
+Q82-concurrency: PG NOWAIT → 55P03 could not obtain lock / lock_timeout 1s → 55P03 canceling statement due to lock timeout；ORA NOWAIT → ORA-00054，WAIT 1 → ORA-00054（行為一致：拿不到鎖立即報錯）
+Q90-concurrency: PG pg_blocking_pids 找到阻擋者，pg_cancel_backend → B 收到 57014；ORA v$session.blocking_session + v$lock（LMODE 6 / REQUEST 6），ALTER SYSTEM CANCEL SQL → B 收到 ORA-01013（只取消語句，不殺連線）

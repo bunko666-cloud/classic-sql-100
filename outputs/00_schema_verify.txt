@@ -1,0 +1,69 @@
+# Stage 0 共用 Schema 資料量核對（2026-12-13 18:42 臺北重跑，rocky2；含第 2 批追加 15 筆 login_failed 事件與 2 筆 R102 調價）
+# PostgreSQL 19.0（classic_sql_100，port 55701）：rc=0、0 ERROR｜Oracle 26ai Free（classic_sql_100@FREEPDB1）：rc=0、0 個 ORA-/SP2-
+# 25 張表雙引擎列數完全一致（總計 371 列）
+
+## PostgreSQL 19.0
+│       table_name        │ row_count │
+├─────────────────────────┼───────────┤
+│ booking.job_queue       │        10 │
+│ booking.rate_history    │        15 │
+│ booking.reservations    │        15 │
+│ booking.rooms           │         6 │
+│ booking.stock_ticks     │        24 │
+│ booking.user_logins     │        23 │
+│ events.app_events       │        31 │
+│ events.articles         │         8 │
+│ events.metric_samples   │        12 │
+│ hierarchy.accounts      │         8 │
+│ hierarchy.bom_edges     │        14 │
+│ hierarchy.employees     │        13 │
+│ hierarchy.suppliers     │        10 │
+│ hierarchy.supply_links  │        11 │
+│ hierarchy.transfers     │        15 │
+│ shop.blocklist          │         3 │
+│ shop.customers          │        14 │
+│ shop.inventory_ledger   │        19 │
+│ shop.order_items        │        51 │
+│ shop.order_snapshot_new │         8 │
+│ shop.order_snapshot_old │         8 │
+│ shop.orders             │        30 │
+│ shop.products           │        13 │
+│ shop.promo_rules        │         6 │
+│ shop.sales_targets      │         4 │
+└─────────────────────────┴───────────┘
+(25 筆資料)
+
+COMMIT
+
+## Oracle 26ai Free
+
+TABLE_NAME		      ROW_COUNT
+---------------------------- ----------
+booking.job_queue		     10
+booking.rate_history		     15
+booking.reservations		     15
+booking.rooms			      6
+booking.stock_ticks		     24
+booking.user_logins		     23
+events.app_events		     31
+events.articles 		      8
+events.metric_samples		     12
+hierarchy.accounts		      8
+hierarchy.bom_edges		     14
+hierarchy.employees		     13
+hierarchy.suppliers		     10
+hierarchy.supply_links		     11
+hierarchy.transfers		     15
+shop.blocklist			      3
+shop.customers			     14
+shop.inventory_ledger		     19
+shop.order_items		     51
+shop.order_snapshot_new 	      8
+shop.order_snapshot_old 	      8
+shop.orders			     30
+shop.products			     13
+shop.promo_rules		      6
+shop.sales_targets		      4
+
+25 rows selected.
+

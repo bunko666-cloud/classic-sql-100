@@ -1,0 +1,128 @@
+### q81_pg_A
+[A] 19:11:04.044 start
+BEGIN
+┌────────┬──────────┬──────────┐
+│ job_id │ job_type │ priority │
+├────────┼──────────┼──────────┤
+│      2 │ email    │        1 │
+│      8 │ sms      │        2 │
+└────────┴──────────┴──────────┘
+(2 筆資料)
+
+┌──────────┐
+│ pg_sleep │
+├──────────┤
+│          │
+└──────────┘
+(1 筆資料)
+
+ROLLBACK
+[A] 19:11:08.056 end
+
+### q81_pg_B
+[B] 19:11:05.046 start
+BEGIN
+┌────────┬──────────┬──────────┐
+│ job_id │ job_type │ priority │
+├────────┼──────────┼──────────┤
+│     10 │ report   │        5 │
+│      1 │ email    │        5 │
+└────────┴──────────┴──────────┘
+(2 筆資料)
+
+┌──────────┐
+│ pg_sleep │
+├──────────┤
+│          │
+└──────────┘
+(1 筆資料)
+
+ROLLBACK
+[B] 19:11:09.060 end
+
+### q82_pg_A
+[A] 19:11:09.063 start
+BEGIN
+┌────────────┬───────────┐
+│ product_id │ stock_qty │
+├────────────┼───────────┤
+│          3 │        20 │
+└────────────┴───────────┘
+(1 筆資料)
+
+┌──────────┐
+│ pg_sleep │
+├──────────┤
+│          │
+└──────────┘
+(1 筆資料)
+
+ROLLBACK
+
+### q82_pg_B
+[B] 19:11:10.065 start
+BEGIN
+psql:outputs/conc/q82_pg_B.sql:3: ERROR:  55P03: could not obtain lock on row in relation "products"
+位置:  heap_lock_tuple, heapam.c:5204
+ROLLBACK
+BEGIN
+SET
+psql:outputs/conc/q82_pg_B.sql:7: ERROR:  55P03: canceling statement due to lock timeout
+上下文:  waiting for ShareLock on transaction 1915
+while locking tuple (0,3) in relation "products"
+位置:  ProcessInterrupts, postgres.c:3516
+ROLLBACK
+[B] 19:11:11.073 end
+
+### q90_pg_A
+[A] 19:11:13.079 start
+BEGIN
+UPDATE 1
+┌──────────┐
+│ pg_sleep │
+├──────────┤
+│          │
+└──────────┘
+(1 筆資料)
+
+ROLLBACK
+
+### q90_pg_B
+[B] 19:11:14.081 start
+BEGIN
+psql:outputs/conc/q90_pg_B.sql:3: ERROR:  57014: canceling statement due to user request
+上下文:  waiting for ShareLock on transaction 1916
+while updating tuple (0,1) in relation "products"
+位置:  ProcessInterrupts, postgres.c:3543
+ROLLBACK
+[B] 19:11:16.094 end
+
+### q90_pg_M
+[M] 19:11:16.083 start
+BEGIN
+┌─────────────┬────────────┬─────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│ blocked_pid │ blocked_by │ wait_event_type │  wait_event   │                        blocked_query                         │
+├─────────────┼────────────┼─────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│       57394 │ {57388}    │ Lock            │ transactionid │ UPDATE products SET stock_qty = stock_qty - 1 WHERE product_ │
+└─────────────┴────────────┴─────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
+(1 筆資料)
+
+┌───────┬───────────────┬───────────────┬─────────┐
+│  pid  │   locktype    │     mode      │ granted │
+├───────┼───────────────┼───────────────┼─────────┤
+│ 57388 │ transactionid │ ExclusiveLock │ t       │
+│ 57394 │ transactionid │ ExclusiveLock │ t       │
+│ 57394 │ tuple         │ ExclusiveLock │ t       │
+│ 57394 │ transactionid │ ShareLock     │ f       │
+└───────┴───────────────┴───────────────┴─────────┘
+(4 筆資料)
+
+┌───────────────┬─────────────┐
+│ cancelled_pid │ cancel_sent │
+├───────────────┼─────────────┤
+│         57394 │ t           │
+└───────────────┴─────────────┘
+(1 筆資料)
+
+COMMIT
+

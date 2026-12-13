@@ -1,0 +1,298 @@
+
+Session altered.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+### Q71-merge-ora
+
+2 rows merged.
+
+
+0 rows merged.
+
+### Q71
+
+SKU          PRODUCT_NAME UNIT_PRICE  STOCK_QTY IS_ACTIVE
+------------ ------------ ---------- ---------- -----------
+SKU-3C-001   無線耳機           2790         45 TRUE
+SKU-LF-004   露營燈             1590         25 TRUE
+
+2 rows selected.
+
+
+Rollback complete.
+
+### Q72-returning-ora
+product_id=2 old_stock=80 new_stock=77 delta=-3
+ledger_id=10007 has_ts=TRUE
+
+PL/SQL procedure successfully completed.
+
+### Q72
+
+SKU           STOCK_QTY LEDGER_ROWS LEDGER_SUM
+------------ ---------- ----------- ----------
+SKU-3C-002           77           3         75
+
+1 row selected.
+
+
+Rollback complete.
+
+### Q73-move-ora
+
+2 rows created.
+
+
+3 rows created.
+
+
+3 rows deleted.
+
+
+2 rows deleted.
+
+### Q73
+
+ORDERS_LEFT ITEMS_LEFT ORDERS_ARCHIVED ITEMS_ARCHIVED ARCHIVED_IDS
+----------- ---------- --------------- -------------- --------------
+         28         48               2              3 1006,1023
+
+1 row selected.
+
+
+Rollback complete.
+
+### Q74-deduct-ora
+deduct 30: 0 rows（庫存不足，未扣）
+deduct 15: OK, stock_qty=5
+
+PL/SQL procedure successfully completed.
+
+### Q74
+
+PRODUCT_ID SKU           STOCK_QTY
+---------- ------------ ----------
+         3 SKU-3C-003            5
+
+1 row selected.
+
+
+Rollback complete.
+
+### Q75-update-from-ora
+
+4 rows updated.
+
+### Q75
+
+CUSTOMER_ID FULL_NAME  TIER
+----------- ---------- ----------
+          1 陳艾美     GOLD
+          2 林柏宏     GOLD
+          3 王凱西     NORMAL
+          4 陳艾美     NORMAL
+          5 黃大衛     VIP
+          6 吳依娃     SUSPENDED
+          7 李法蘭     NORMAL
+          8 張葛瑞     GOLD
+          9 林柏宏     NORMAL
+         10 蔡亨利     NORMAL
+         11 何艾薇     NORMAL
+         12 郭傑克     NORMAL
+         13 蘇凱莉     NORMAL
+         14 楊立歐     NORMAL
+
+14 rows selected.
+
+
+Rollback complete.
+
+### Q75-merge-ora
+
+4 rows merged.
+
+
+Rollback complete.
+
+### Q76-delete-ora
+
+3 rows deleted.
+
+### Q76
+
+ITEMS_LEFT CANCELLED_ITEMS_LEFT
+---------- --------------------
+        48                    0
+
+1 row selected.
+
+
+Rollback complete.
+
+### Q76-direct-join-ora
+
+3 rows deleted.
+
+
+Rollback complete.
+
+### Q77-merge-ora
+
+4 rows merged.
+
+### Q77
+
+SKU          PRODUCT_NAME UNIT_PRICE  STOCK_QTY IS_ACTIVE
+------------ ------------ ---------- ---------- -----------
+SKU-FD-001   高山茶葉            950         70 TRUE
+SKU-FD-002   手工果醬            350         25 TRUE
+SKU-FD-003   堅果禮盒           1290          0 FALSE
+SKU-FD-004   烏魚子             1880         12 TRUE
+
+4 rows selected.
+
+
+Rollback complete.
+
+### Q78-before-ora
+
+8 rows created.
+
+
+RID                  SKU               PRICE LOGGED
+-------------------- ------------ ---------- ----------
+AAQEiAAABAAAEiBAAA   SKU-3C-001         2990 2026-06-01
+AAQEiAAABAAAEiBAAB   SKU-3C-001         2990 2026-06-01
+AAQEiAAABAAAEiBAAC   SKU-3C-001         2790 2026-07-01
+AAQEiAAABAAAEiBAAD   SKU-3C-002          990 2026-06-01
+AAQEiAAABAAAEiBAAE   SKU-3C-002          990 2026-06-01
+AAQEiAAABAAAEiBAAF   SKU-HA-001         3990 2026-06-01
+AAQEiAAABAAAEiBAAG   SKU-HA-001         3690 2026-08-01
+AAQEiAAABAAAEiBAAH   SKU-HA-001         3690 2026-08-01
+
+8 rows selected.
+
+### Q78-delete-ora
+
+5 rows deleted.
+
+### Q78
+
+SKU               PRICE LOGGED
+------------ ---------- ----------
+SKU-3C-001         2790 2026-07-01
+SKU-3C-002          990 2026-06-01
+SKU-HA-001         3690 2026-08-01
+
+3 rows selected.
+
+
+Rollback complete.
+
+### Q79-claim-ora
+
+3 rows created.
+
+user 101: coupon_id=1
+user 102: coupon_id=2
+user 101: 0 rows（已領過，唯一約束 -1）
+user 103: coupon_id=3
+user 104: 0 rows（已發完）
+
+PL/SQL procedure successfully completed.
+
+### Q79
+
+ COUPON_ID CAMPAIGN CLAIMED_BY
+---------- -------- ----------
+         1 XMAS            101
+         2 XMAS            102
+         3 XMAS            103
+
+3 rows selected.
+
+
+Rollback complete.
+
+### Q80-plsql-ora
+order_id=10003 total_amount=8050 n_items=2
+
+PL/SQL procedure successfully completed.
+
+### Q80
+
+  N_ORDERS    N_ITEMS   N_LEDGER   STOCK_P1   STOCK_P8 NEW_ORDER_TOTAL
+---------- ---------- ---------- ---------- ---------- ---------------
+        31         53         21         48        117            8050
+
+1 row selected.
+
+
+Rollback complete.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+
+### Q80-seed-check
+
+TABLE_NAME                ROW_COUNT TOTAL_ROWS   N_TABLES
+------------------------ ---------- ---------- ----------
+booking.job_queue                10        371         25
+booking.rate_history             15        371         25
+booking.reservations             15        371         25
+booking.rooms                     6        371         25
+booking.stock_ticks              24        371         25
+booking.user_logins              23        371         25
+events.app_events                31        371         25
+events.articles                   8        371         25
+events.metric_samples            12        371         25
+hierarchy.accounts                8        371         25
+hierarchy.bom_edges              14        371         25
+hierarchy.employees              13        371         25
+hierarchy.suppliers              10        371         25
+hierarchy.supply_links           11        371         25
+hierarchy.transfers              15        371         25
+shop.blocklist                    3        371         25
+shop.customers                   14        371         25
+shop.inventory_ledger            19        371         25
+shop.order_items                 51        371         25
+shop.order_snapshot_new           8        371         25
+shop.order_snapshot_old           8        371         25
+shop.orders                      30        371         25
+shop.products                    13        371         25
+shop.promo_rules                  6        371         25
+shop.sales_targets                4        371         25
+
+25 rows selected.
+
+### Q80-cleanup-ora
+
+LEFTOVER_CH08_TABLES
+--------------------
+                   0
+
+1 row selected.
+

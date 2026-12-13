@@ -1,0 +1,34 @@
+# Ch1–Ch2 雙引擎結果一致性核對（2026-12-13 18:29 臺北，rocky2 PG 19.0 × Oracle 26ai Free）
+# 方法：psql --csv（分隔 |）與 SQL*Plus SET MARKUP CSV ON DELIMITER |，同名 ### 標籤區塊逐列比對；數值正規化（3980.00 = 3980）、[NULL] = 空字串、PG 陣列 {1,2} = 1,2、欄名不分大小寫。
+# 引擎專屬標籤（-pg / -ora 結尾、EXPLAIN）不比對。
+
+## Chapter 1
+Q01-ansi: MATCH (pg 4 列 / ora 4 列)
+Q01: MATCH (pg 13 列 / ora 13 列)
+Q02: MATCH (pg 4 列 / ora 4 列)
+Q03: MATCH (pg 11 列 / ora 11 列)
+Q03-rank: MATCH (pg 12 列 / ora 12 列)
+Q04: MATCH (pg 19 列 / ora 19 列)
+Q05-summary: MATCH (pg 1 列 / ora 1 列)
+Q05: MATCH (pg 2 列 / ora 2 列)
+Q06: MATCH (pg 10 列 / ora 10 列)
+Q07-notin: MATCH (pg 1 列 / ora 1 列)
+Q07: MATCH (pg 12 列 / ora 12 列)
+Q08-except: MATCH (pg 8 列 / ora 8 列)
+Q08: MATCH (pg 5 列 / ora 5 列)
+Q09: MATCH (pg 14 列 / ora 14 列)
+Q10: MATCH (pg 3 列 / ora 3 列)
+
+## Chapter 2
+Q11: MATCH (pg 1 列 / ora 1 列)
+Q12: MATCH (pg 4 列 / ora 4 列)
+Q13: MATCH (pg 13 列 / ora 13 列)
+Q13-nulls: MATCH (pg 1 列 / ora 1 列)
+Q14: MATCH (pg 24 列 / ora 24 列)
+Q15: MATCH (pg 12 列 / ora 12 列)
+Q16: MATCH (pg 4 列 / ora 4 列)
+Q17: MATCH (pg 1 列 / ora 1 列)
+Q18: MATCH (pg 11 列 / ora 11 列)
+Q19: MATCH (pg 14 列 / ora 14 列)
+Q20-margin: MATCH (pg 5 列 / ora 5 列)
+Q20: MATCH (pg 2 列 / ora 2 列)

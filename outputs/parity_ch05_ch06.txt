@@ -1,0 +1,33 @@
+# Ch5–Ch6 雙引擎結果一致性核對（2026-12-13 18:51 臺北，rocky2 PG 19.0 × Oracle 26ai Free）
+# 方法同前：psql --csv（分隔 |）× SQL*Plus SET MARKUP CSV ON DELIMITER |，同名 ### 標籤逐列比對；數值正規化（16.0000 = 16）、[NULL] = 空字串。引擎專屬標籤（-pg / -ora 結尾）不比對。
+# Q42 為「PG EXCLUDE 約束示範（SAVEPOINT 還原）」與「Oracle 父列鎖示範（ROLLBACK）」之後的 Seed 核對；Q57 為 PG WITH RECURSIVE 對 Oracle 26ai GRAPH_TABLE。
+
+## Chapter 5
+Q41: MATCH (pg 4 列 / ora 4 列)
+Q42: MATCH (pg 1 列 / ora 1 列)
+Q43: MATCH (pg 19 列 / ora 19 列)
+Q43-peak: MATCH (pg 5 列 / ora 5 列)
+Q44-detail: MATCH (pg 6 列 / ora 6 列)
+Q44: MATCH (pg 14 列 / ora 14 列)
+Q45: MATCH (pg 6 列 / ora 6 列)
+Q46: MATCH (pg 1 列 / ora 1 列)
+Q47: MATCH (pg 5 列 / ora 5 列)
+Q48: MATCH (pg 7 列 / ora 7 列)
+Q49: MATCH (pg 5 列 / ora 5 列)
+Q50: MATCH (pg 8 列 / ora 8 列)
+
+## Chapter 6
+Q51: MATCH (pg 13 列 / ora 13 列)
+Q52: MATCH (pg 7 列 / ora 7 列)
+Q53: MATCH (pg 6 列 / ora 6 列)
+Q53-depth: MATCH (pg 2 列 / ora 2 列)
+Q54: MATCH (pg 9 列 / ora 9 列)
+Q55: MATCH (pg 6 列 / ora 6 列)
+Q56: MATCH (pg 8 列 / ora 8 列)
+Q57: MATCH (pg 2 列 / ora 2 列)
+Q57-chrono: MATCH (pg 4 列 / ora 4 列)
+Q58: MATCH (pg 1 列 / ora 1 列)
+Q59: MATCH (pg 8 列 / ora 8 列)
+Q59-common: MATCH (pg 2 列 / ora 2 列)
+Q60: MATCH (pg 6 列 / ora 6 列)
+Q60-longest: MATCH (pg 3 列 / ora 3 列)

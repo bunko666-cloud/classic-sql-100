@@ -1,0 +1,280 @@
+
+Session altered.
+
+### Q91
+
+  ORDER_ID RECON_STATUS       LEDGER_AMT GATEWAY_AMT       DIFF ORDER_STATUS
+---------- ------------------ ---------- ----------- ---------- ------------
+      1019 AMOUNT_DIFF              3980        3890        -90 PAID
+      1023 EXTRA_AT_GATEWAY                     3490       3490 CANCELLED
+      1025 MISSING_AT_GATEWAY       1380                  -1380 PAID
+
+3 rows selected.
+
+### Q91-summary
+
+RECON_GROUP                 N LEDGER_SUM GATEWAY_SUM   NET_DIFF
+------------------ ---------- ---------- ----------- ----------
+AMOUNT_DIFF                 1       3980        3890        -90
+EXTRA_AT_GATEWAY            1          0        3490       3490
+MISSING_AT_GATEWAY          1       1380           0      -1380
+OK                          7      26950       26950          0
+TOTAL                      10      32310       34330       2020
+
+5 rows selected.
+
+### Q92
+
+  ORDER_ID TIER           AMOUNT PLAN_NAME                       PCT   DISCOUNT NET_AMOUNT
+---------- ---------- ---------- ------------------------ ---------- ---------- ----------
+      1001 VIP              3980 VIP加碼3%+週年慶8%+滿千          16        637       3343
+                                 折5%
+
+      1002 GOLD             3350 週年慶8%+滿千折5%                13        436       2914
+      1003 NORMAL           1670 滿千折5%                          5         84       1586
+      1004 VIP              4280 VIP加碼3%+週年慶8%+滿千          16        685       3595
+                                 折5%
+
+      1005 VIP              2990 VIP加碼3%+週年慶8%+滿千          16        478       2512
+                                 折5%
+
+      1007 GOLD             2770 週年慶8%+滿千折5%                13        360       2410
+      1009 NORMAL           4150 週年慶8%+滿千折5%                13        540       3610
+      1010                  2670 週年慶8%+滿千折5%                13        347       2323
+
+8 rows selected.
+
+### Q93-alloc
+
+SH BA  ALLOC_QTY  UNIT_COST
+-- -- ---------- ----------
+S1 B1          3       1700
+S2 B1          2       1700
+S2 B2          2       1800
+S3 B2          2       1800
+S3 B3          3       1900
+
+5 rows selected.
+
+### Q93
+
+SH        QTY    REVENUE  FIFO_COST GROSS_PROFIT
+-- ---------- ---------- ---------- ------------
+S1          3       8970       5100         3870
+S2          4      11960       7000         4960
+S3          5      14950       9300         5650
+
+3 rows selected.
+
+### Q94
+
+FROM_ACCT                        WINDOW_START     N_HIGH_RISK TOTAL_AMOUNT TARGETS
+-------------------------------- ---------------- ----------- ------------ ------------
+A07                              2026-06-09 10:05           3       210000 A03,A06,A08
+
+1 row selected.
+
+### Q95
+
+DISRUPTED N_IMPACTED MAX_LEAD_DAYS RISK_SCORE
+--------- ---------- ------------- ----------
+S03                6            77        137
+S07                2            12         32
+
+2 rows selected.
+
+### Q95-alternate
+
+IMPACTED H ALT_MIN_DAYS ALT_PATH
+-------- - ------------ --------------------------
+S01      Y           21 S04->S01
+S02      Y           31 S04->S01->S02
+S05      Y           23 S04->S10->S05
+S06      Y           35 S04->S10->S05->S06
+S08      Y           44 S04->S10->S05->S06->S08
+S09      N
+
+6 rows selected.
+
+### Q96
+
+ROOM_CODE                                ROOM_TYPE PRICED_NIGHTS      GROSS STAY_DISCOUNT  NET_TOTAL PRICE_RANK
+---------------------------------------- --------- ------------- ---------- ------------- ---------- ----------
+R102                                     STANDARD              5      13000          1300      11700          1
+R101                                     STANDARD              5      14000          1400      12600          2
+R202                                     DELUXE                5      19500          1950      17550          3
+R201                                     DELUXE                5      21000          2100      18900          4
+R302                                     FAMILY                5      26000          2600      23400          5
+
+5 rows selected.
+
+### Q97
+
+  ORDER_ID CUSTOMER_ID ORDER_AT    TOUCH_EVENT SOURCE   CAMPAIGN
+---------- ----------- ----------- ----------- -------- --------
+      1016           5 06-02 11:30             direct
+      1017           2 06-05 18:00           5 google
+      1018           1 06-10 12:00           1 line     summer
+      1019           1 06-10 12:00           1 line     summer
+      1020           4 06-12 08:30             direct
+      1025           6 06-28 22:00             direct
+      1026           3 06-29 07:00           9 direct
+
+7 rows selected.
+
+### Q97-summary
+
+SOURCE       ORDERS    REVENUE
+-------- ---------- ----------
+direct            4      17140
+line              2       4870
+google            1       1290
+
+3 rows selected.
+
+### Q98
+
+ARTICLE_ID TITLE                               SCORE
+---------- ------------------------------ ----------
+         3 JSON 欄位設計的五個陷阱                 5
+         1 PostgreSQL 19 新功能總覽                1
+
+2 rows selected.
+
+### Q98-fuzzy-ora
+
+ARTICLE_ID TAG              JW_SIM  EDIT_DIST
+---------- ------------ ---------- ----------
+         1 postgresql           93          2
+         3 postgresql           93          2
+
+2 rows selected.
+
+### Q99-before
+
+CUSTOMER_ID   N_ORDERS      SPEND LAST_ORDER    N_ITEMS SPEND_RANK
+----------- ---------- ---------- ---------- ---------- ----------
+          5          3      19450 2026-08-08          5          1
+          8          2      14761 2026-11-11          4          2
+          1          5      14110 2026-06-10          8          3
+          2          4      11590 2026-12-03          7          4
+         14          2       7780 2026-11-11          5          5
+         12          2       5061 2026-06-14          3          6
+          3          2       5040 2026-05-01          4          7
+         10          2       4940 2026-06-25          4          8
+         11          1       4680 2026-05-22          2          9
+          7          1       4150 2026-03-28          2         10
+          6          1       1380 2026-06-28          1         11
+
+11 rows selected.
+
+### Q99-after
+
+CUSTOMER_ID   N_ORDERS      SPEND LAST_ORDER    N_ITEMS SPEND_RANK
+----------- ---------- ---------- ---------- ---------- ----------
+          5          3      19450 2026-08-08          5          1
+          8          2      14761 2026-11-11          4          2
+          1          5      14110 2026-06-10          8          3
+          2          4      11590 2026-12-03          7          4
+         14          2       7780 2026-11-11          5          5
+         12          2       5061 2026-06-14          3          6
+          3          2       5040 2026-05-01          4          7
+         10          2       4940 2026-06-25          4          8
+         11          1       4680 2026-05-22          2          9
+          7          1       4150 2026-03-28          2         10
+          6          1       1380 2026-06-28          1         11
+
+11 rows selected.
+
+### Q99-plan-ora
+
+Explained.
+
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------
+Plan hash value: 3777969220
+
+------------------------------------------------------------------------
+| Id  | Operation                              | Name                  |
+------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                       |                       |
+|   1 |  SORT AGGREGATE                        |                       |
+|   2 |   INDEX FULL SCAN                      | SYS_C0015038          |
+|   3 |    SORT AGGREGATE                      |                       |
+|   4 |     TABLE ACCESS BY INDEX ROWID BATCHED| ORDERS                |
+|   5 |      INDEX RANGE SCAN                  | ORDERS_CUST_LATEST_IX |
+|   6 |    SORT AGGREGATE                      |                       |
+|   7 |     TABLE ACCESS BY INDEX ROWID BATCHED| ORDERS                |
+|   8 |      INDEX RANGE SCAN                  | ORDERS_CUST_LATEST_IX |
+|   9 |  INDEX FULL SCAN                       | SYS_C0015038          |
+------------------------------------------------------------------------
+
+16 rows selected.
+
+
+Explained.
+
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------
+Plan hash value: 544645206
+
+---------------------------------------------------------------
+| Id  | Operation                     | Name                  |
+---------------------------------------------------------------
+|   0 | SELECT STATEMENT              |                       |
+|   1 |  WINDOW SORT                  |                       |
+|   2 |   SORT GROUP BY NOSORT        |                       |
+|   3 |    TABLE ACCESS BY INDEX ROWID| ORDERS                |
+|   4 |     INDEX FULL SCAN           | ORDERS_CUST_LATEST_IX |
+---------------------------------------------------------------
+
+11 rows selected.
+
+### Q100
+
+PERIOD     REVENUE PREV_REVENUE    MOM_PCT    YOY_PCT PAID_ORDERS        AOV TOP3_JSON
+------- ---------- ------------ ---------- ---------- ----------- ---------- --------------------------------------------------------------------------------------------------------------
+ALERTS_JSON
+------------------------------------------------------------
+2026-06      32310        12711      154.2                      9       3590 [{"qty":1,"sku":"SKU-HA-002","revenue":8990},{"qty":2,"sku":"SKU-3C-001","revenue":5980},{"qty":1,"sku":"SKU-H
+                                                                             A-001","revenue":3990}]
+["CANCEL_RATE_8.3%","ERROR_EVENTS_17","OUT_OF_STOCK_SKU-FD-0
+03"]
+
+
+1 row selected.
+
+### Q100-seed-check
+
+TABLE_NAME                ROW_COUNT TOTAL_ROWS   N_TABLES
+------------------------ ---------- ---------- ----------
+booking.job_queue                10        371         25
+booking.rate_history             15        371         25
+booking.reservations             15        371         25
+booking.rooms                     6        371         25
+booking.stock_ticks              24        371         25
+booking.user_logins              23        371         25
+events.app_events                31        371         25
+events.articles                   8        371         25
+events.metric_samples            12        371         25
+hierarchy.accounts                8        371         25
+hierarchy.bom_edges              14        371         25
+hierarchy.employees              13        371         25
+hierarchy.suppliers              10        371         25
+hierarchy.supply_links           11        371         25
+hierarchy.transfers              15        371         25
+shop.blocklist                    3        371         25
+shop.customers                   14        371         25
+shop.inventory_ledger            19        371         25
+shop.order_items                 51        371         25
+shop.order_snapshot_new           8        371         25
+shop.order_snapshot_old           8        371         25
+shop.orders                      30        371         25
+shop.products                    13        371         25
+shop.promo_rules                  6        371         25
+shop.sales_targets                4        371         25
+
+25 rows selected.
+

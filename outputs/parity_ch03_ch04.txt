@@ -1,0 +1,33 @@
+# Ch3–Ch4 雙引擎結果一致性核對（2026-12-13 18:42 臺北，rocky2 PG 19.0 × Oracle 26ai Free）
+# 方法同 Ch1–2：psql --csv（分隔 |）× SQL*Plus SET MARKUP CSV ON DELIMITER |，同名 ### 標籤逐列比對；數值正規化、[NULL] = 空字串；兩邊皆 0 列視為一致。
+# 引擎專屬標籤（-pg / -ora 結尾）不比對。注意：Q30 為 PG「SUM(旗標) 視窗」對 Oracle「MATCH_RECOGNIZE」、Q31/Q32/Q34/Q35/Q36/Q38/Q39 為 PG 視窗／range_agg 對 Oracle MATCH_RECOGNIZE、Q40 為 PG datemultirange 差集對 Oracle 掃描線——不同演算法、結果逐列相同。
+
+## Chapter 3
+Q21: MATCH (pg 8 列 / ora 8 列)
+Q22: MATCH (pg 12 列 / ora 12 列)
+Q23: MATCH (pg 12 列 / ora 12 列)
+Q24-detail: MATCH (pg 12 列 / ora 12 列)
+Q24: MATCH (pg 4 列 / ora 4 列)
+Q25: MATCH (pg 12 列 / ora 12 列)
+Q26: MATCH (pg 2 列 / ora 2 列)
+Q27: MATCH (pg 1 列 / ora 1 列)
+Q28: MATCH (pg 3 列 / ora 3 列)
+Q29: MATCH (pg 0 列 / ora 0 列：兩邊皆無符合資料)
+Q29-two: MATCH (pg 3 列 / ora 3 列)
+Q29-grid: MATCH (pg 5 列 / ora 5 列)
+Q30: MATCH (pg 8 列 / ora 8 列)
+
+## Chapter 4
+Q31-nodistinct: MATCH (pg 3 列 / ora 3 列)
+Q31-islands: MATCH (pg 10 列 / ora 10 列)
+Q31: MATCH (pg 4 列 / ora 4 列)
+Q32: MATCH (pg 4 列 / ora 4 列)
+Q33: MATCH (pg 3 列 / ora 3 列)
+Q34: MATCH (pg 6 列 / ora 6 列)
+Q35: MATCH (pg 3 列 / ora 3 列)
+Q36: MATCH (pg 2 列 / ora 2 列)
+Q37: MATCH (pg 2 列 / ora 2 列)
+Q37-summary: MATCH (pg 3 列 / ora 3 列)
+Q38: MATCH (pg 9 列 / ora 9 列)
+Q39: MATCH (pg 1 列 / ora 1 列)
+Q40: MATCH (pg 11 列 / ora 11 列)

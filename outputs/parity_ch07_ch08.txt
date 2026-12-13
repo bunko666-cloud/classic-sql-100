@@ -1,0 +1,28 @@
+# Ch7–Ch8 雙引擎結果一致性核對（2026-12-13 19:03 臺北，rocky2 PG 19.0 × Oracle 26ai Free）
+# 方法：psql --csv（分隔 |，解析 CSV 引號）× SQL*Plus SET MARKUP CSV ON DELIMITER | QUOTE OFF，同名 ### 標籤逐列比對；數值正規化（2790.00 = 2790）、[NULL] = 空字串、t/f = TRUE/FALSE、JSON 文字忽略字串外空白。引擎專屬標籤（-pg / -ora 結尾）不比對。
+# Ch8 每題比對的是「DML 後、同一交易內 ROLLBACK 之前」的查驗結果；Q80-seed-check 為章末 25 表列數（雙引擎皆 371 列）。
+
+## Chapter 7
+Q61: MATCH (pg 6 列 / ora 6 列)
+Q62: MATCH (pg 5 列 / ora 5 列)
+Q63: MATCH (pg 4 列 / ora 4 列)
+Q64: MATCH (pg 3 列 / ora 3 列)
+Q65: MATCH (pg 1 列 / ora 1 列)
+Q66: MATCH (pg 16 列 / ora 16 列)
+Q67: MATCH (pg 2 列 / ora 2 列)
+Q68: MATCH (pg 3 列 / ora 3 列)
+Q69: MATCH (pg 4 列 / ora 4 列)
+Q70: MATCH (pg 6 列 / ora 6 列)
+
+## Chapter 8
+Q71: MATCH (pg 2 列 / ora 2 列)
+Q72: MATCH (pg 1 列 / ora 1 列)
+Q73: MATCH (pg 1 列 / ora 1 列)
+Q74: MATCH (pg 1 列 / ora 1 列)
+Q75: MATCH (pg 14 列 / ora 14 列)
+Q76: MATCH (pg 1 列 / ora 1 列)
+Q77: MATCH (pg 4 列 / ora 4 列)
+Q78: MATCH (pg 3 列 / ora 3 列)
+Q79: MATCH (pg 3 列 / ora 3 列)
+Q80: MATCH (pg 1 列 / ora 1 列)
+Q80-seed-check: MATCH (pg 25 列 / ora 25 列)
