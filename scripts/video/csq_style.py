@@ -127,4 +127,7 @@ def best_size(text, w, h, kind, smax=26, smin=13):
     return smin - 1
 
 def load_qs():
-    return json.load(open("/workspace/classic-sql-100-render/questions.json", encoding="utf-8"))
+    """直接解析 chapters/*.md（不依賴暫存 JSON）。"""
+    from parse_chapters import parse
+    chapters, qs = parse()
+    return {"chapters": {str(k): v for k, v in chapters.items()}, "qs": qs}
