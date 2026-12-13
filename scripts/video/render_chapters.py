@@ -92,7 +92,7 @@ def render(chn, video=True):
         img, d = frame(n + 1, f"旗艦題 {j+1} / 3 · rocky2 實機輸出", title, "以下輸出逐字取自 chapters/ 題解（rocky2 實機原樣擷取，雙引擎逐列比對 MATCH）", acc, chn)
         bs = [(blk(q, *(b[0:1] + tuple(b[2:4])))[0] if len(b) > 2 else blk(q, b[0])[0], b[1], blk(q, b[0])[1]) for b in f["B"]]
         y0, y1 = 262, 790
-        cols = [BLUE if ("PostgreSQL" in lab or "PG" in lab) else RED if "Oracle" in lab else VIOLET for _, lab, _ in bs]
+        cols = [RED if lab.startswith("Oracle") else BLUE if ("PostgreSQL" in lab or "PG" in lab) else VIOLET for _, lab, _ in bs]
         if len(bs) == 1:
             t, lab, lg = bs[0]; panel(d, 88, y0, W - 88, y1, lab, t, "sql" if lg == "sql" else "out", cols[0], smax=26)
         else:
