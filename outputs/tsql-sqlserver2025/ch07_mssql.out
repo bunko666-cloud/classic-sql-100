@@ -1,0 +1,94 @@
+Output format is csv.
+Null display is "NULL".
+### Q61
+event_id,user_id,event_type,os_ver
+1,1,page_view,18.2
+2,1,add_to_cart,18.2
+3,1,checkout,18.2
+12,4,page_view,17.5
+13,4,search,17.5
+14,4,add_to_cart,17.5
+### Q61-plan-pg
+### Q62
+event_id,sku,qty,price
+2,SKU-3C-001,1,2990.00
+3,SKU-3C-001,1,2990.00
+6,SKU-HA-001,1,3990.00
+10,SKU-3C-003,1,3490.00
+14,SKU-HA-001,1,3990.00
+### Q63
+event_id,pos,sku,qty
+3,1,SKU-3C-001,1
+3,2,SKU-3C-002,1
+6,1,SKU-HA-001,1
+6,2,SKU-LF-001,2
+### Q64
+customer_id,api_json
+3,"{""id"":3,""name"":""王凱西"",""orders"":[{""id"":1003,""items"":2,""status"":""PAID"",""amount"":1670},{""id"":1012,""items"":2,""status"":""PAID"",""amount"":3370},{""id"":1026,""items"":1,""status"":""PENDING"",""amount"":1290}]}"
+7,"{""id"":7,""name"":""李法蘭"",""orders"":[{""id"":1009,""items"":2,""status"":""PAID"",""amount"":4150}]}"
+13,"{""id"":13,""name"":""蘇凱莉"",""orders"":[]}"
+### Q64-json-object
+j
+"{""id"":3,""name"":""王凱西""}"
+### Q65
+event_id,method,installments,bank,has_tags
+4,credit_card,6,CTBC,false
+### Q65-doc-pg
+new_doc
+"{""txn"":""T-0001"",""amount"":3980,""pay"":{""method"":""credit_card"",""installments"":6,""bank"":""CTBC""}}"
+### Q65-doc-literal
+new_doc
+"{""txn"":""T-0001"",""amount"":3980,""pay"":{""method"":""credit_card"",""installments"":6,""bank"":""CTBC""}}"
+### Q65-lax-pg
+set_null_kills_doc,lax_delete_key
+false,"{""method"":""credit_card""}"
+### Q65-update-pg
+_m
+
+event_id,pay,reviewed
+4,"{""method"":""credit_card"",""installments"":6}",true
+
+pay_after_rollback,has_reviewed
+"{""method"":""credit_card"",""installments"":3}",false
+### Q66
+key,occurrences,value_types
+ip,15,string
+reason,15,string
+device,13,object
+page,6,string
+items,5,array
+tags,4,array
+amount,3,number
+pay,3,object
+txn,3,string
+utm,3,"null,object"
+code,2,string
+message,2,string
+coupon,1,string
+keyword,1,string
+results,1,number
+retry,1,boolean
+### Q67
+article_id,title,has_all,has_any,n_tags
+3,"JSON 欄位設計的五個陷阱",false,true,4
+8,"MATCH_RECOGNIZE 抓股價型態",true,true,3
+### Q67-plan-pg
+### Q68
+id,normalized,n_distinct
+1,"oracle,postgresql,sql",3
+2,"ai,json,vector",3
+3,window,1
+### Q69
+config_key,change_type,old_value,new_value
+cache,ADDED,NULL,"{""ttl"":300}"
+debug,CHANGED,false,true
+timeout,CHANGED,30,60
+legacy_mode,REMOVED,true,NULL
+### Q70
+device_id,metric,n_valid,n_null,p95,max_val,pm25_over_35
+D01,temp,5,1,25.0400,25.10,0
+D01,humidity,4,2,63.3100,63.40,0
+D01,pm25,4,2,29.7000,30.00,0
+D02,temp,6,0,33.3500,33.80,0
+D02,humidity,6,0,56.9300,57.00,0
+D02,pm25,5,1,72.4000,80.00,3

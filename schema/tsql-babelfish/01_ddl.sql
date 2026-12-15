@@ -7,6 +7,7 @@
 --   GIN 索引、tsvector（search_tsv）無對應 -> 略過
 \echo '### ddl'
 select 1 as _m where 1=0
+\g
 create schema shop
 \g
 create schema booking

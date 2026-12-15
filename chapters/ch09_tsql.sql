@@ -68,6 +68,20 @@ SELECT order_id, status, total_amount FROM shop.orders WHERE order_id = 1001;
 -- @P 計畫裡的 ::text 轉型是 PG 專屬輸出
 \echo '### Q86'
 -- @R PREPARE/EXECUTE + bigint[] 參數 -> 字串參數 + STRING_SPLIT（TVP 無法由 usql 綁定）；PG 端 usql 對 EXECUTE 不顯示列，另以 PG 18.4 等價寫法比對；Babelfish 的 filtered index + INCLUDE 見 Q87-showplan
+select 1 as _m where 1=0
+declare @ids nvarchar(100) = N'1,5,8,13'
+SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS n_orders, COALESCE(SUM(o.total_amount), 0) AS amount
+FROM shop.customers c LEFT JOIN shop.orders o ON o.customer_id = c.customer_id
+WHERE c.customer_id IN (SELECT CAST(value AS bigint) FROM STRING_SPLIT(@ids, ','))
+GROUP BY c.customer_id, c.full_name ORDER BY c.customer_id
+\g
+
+\echo '### Q87'
+-- @R
+SELECT customer_id, LEFT(CONVERT(varchar(19), order_at, 120), 10) AS order_at, total_amount FROM shop.orders
+WHERE status = 'PENDING' AND customer_id = 3;
+\echo '### Q87-plan-pg'
+-- @P 部分索引 + INCLUDE 的 EXPLAIN 為 PG 專屬；Babelfish 的 filtered index + INCLUDE 見 Q87-showplan
 \echo '### Q87-indexed-rows'
 -- @P pg_class.reltuples 為 PG 目錄；T-SQL 無對等欄位（見 Q89-estimate-tsql）
 
