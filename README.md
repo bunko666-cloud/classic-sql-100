@@ -12,6 +12,15 @@
 - **每題四段式**：① 業務情境與目標 → ② ANSI／直覺寫法的痛點 → ③ 雙引擎原生最佳解 → ④ 原理解析（附實機輸出與執行計畫）。
 - **只驗證正確性、計畫形狀與鎖定語意**，不做壓力測試；計畫中的數字只有 Buffers／列數，不列耗時。
 
+## 測試環境正式規格
+
+| 代稱 | 正式規格 | 用於 |
+|---|---|---|
+| rocky2 | Rocky Linux 10.3（x86_64）測試虛擬機 | PostgreSQL 19.0 與 Oracle AI Database 26ai Free 兩版（第 1～10 章） |
+| — | Rocky Linux 10.3（Red Quartz，aarch64／ARM64，Apple Silicon 上的虛擬機） | T-SQL 第三版（Babelfish for PostgreSQL 6.1.0，PostgreSQL 18.4） |
+
+> 以下各章與實機輸出中提到的 **rocky2**，都是指上表這台 Rocky Linux 10.3（x86_64）測試機的代稱。
+
 ## 目錄
 
 | 章 | 主題 | 題號 |
