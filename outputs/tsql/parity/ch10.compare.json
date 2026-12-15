@@ -1,0 +1,218 @@
+{
+ "Q91": {
+  "tag": "R",
+  "note": "VALUES 不能直接當 CTE 本體 -> SELECT * FROM (VALUES ...) v(...)；IS DISTINCT FROM 不支援 -> 手寫 NULL 安全比較",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q91-summary": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q92": {
+  "tag": "R",
+  "note": "LATERAL -> CROSS APPLY；LIMIT 1 -> TOP (1)；NOT stackable -> stackable = 0；string_agg(ORDER BY) -> WITHIN GROUP；round 前先 CAST 避免 numeric(38,8) 溢位",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "rewritten"
+ },
+ "Q93-alloc": {
+  "tag": "R",
+  "note": "LEAST/GREATEST -> CASE；日期常值 DATE '..' -> CAST(.. AS date)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q93": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q94": {
+  "tag": "R",
+  "note": "INTERVAL '1 hour' -> DATEADD(hour,1,..)；LATERAL -> CROSS APPLY；string_agg(DISTINCT ...) -> 先 SELECT DISTINCT 的衍生表再 STRING_AGG",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q95": {
+  "tag": "R",
+  "note": "遞迴 CTE 欄位型別固定、路徑字串需 CAST；FILTER -> COUNT(DISTINCT CASE ...)；加深度上限 depth < 12 當防呆（原題為 DAG，不影響結果）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q95-alternate": {
+  "tag": "R",
+  "note": "遞迴 CTE 只允許 UNION ALL（PG 的 UNION 去重做環路防護）-> 改 UNION ALL + 深度上限，最後用 SELECT DISTINCT；alt 加路徑字串與深度",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q96": {
+  "tag": "R",
+  "note": "daterange / && / * / upper-lower -> 半開區間手算：重疊 a.from < b.to AND b.from < a.to；晚數 = DATEDIFF(day, 較晚起點, 較早終點)；valid_to 為 NULL = 無上限",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q97": {
+  "tag": "R",
+  "note": "LEFT JOIN LATERAL ... LIMIT 1 -> OUTER APPLY (SELECT TOP (1) ...)；payload ? 'utm'（鍵存在，即使值為 null）-> EXISTS (SELECT 1 FROM OPENJSON(payload) WHERE [key] = 'utm')；#>> -> JSON_VALUE",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 8,
+  "pg_errors": [],
+  "pg_rows": 8,
+  "status": "rewritten"
+ },
+ "Q97-summary": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q98": {
+  "tag": "R",
+  "note": "regexp_count -> (LEN(x) - LEN(REPLACE(x, 'json', ''))) / 4；本資料庫預設大小寫不敏感，lower() 仍保留與 PG 對照",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q98-fts-pg": {
+  "tag": "P",
+  "note": "tsvector / ts_rank / ts_headline 為 PG 專屬；T-SQL 對應是 CONTAINS / FREETEXT（見 Q98-fulltext-attempt）",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q98-trgm-pg": {
+  "tag": "P",
+  "note": "pg_trgm（similarity、% 運算子）為 PG 擴充；T-SQL 無對應（SOUNDEX/DIFFERENCE 是另一種語意）",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q99-before": {
+  "tag": "R",
+  "note": "to_char -> CONVERT(120) 前 10 碼",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 12,
+  "pg_errors": [],
+  "pg_rows": 12,
+  "status": "rewritten"
+ },
+ "Q99-after": {
+  "tag": "R",
+  "note": "SUM((SELECT COUNT(*) ...)) 在 T-SQL 不允許（聚合內含子查詢）-> 先把 order_items 依訂單彙總再 LEFT JOIN",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 12,
+  "pg_errors": [],
+  "pg_rows": 12,
+  "status": "rewritten"
+ },
+ "Q99-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN (ANALYZE, BUFFERS) 為 PG 專屬",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q100": {
+  "tag": "R",
+  "note": "date_trunc -> DATEFROMPARTS；FILTER -> SUM/COUNT(CASE)；jsonb_agg(jsonb_build_object ... ORDER BY) -> FOR JSON PATH（JSON_OBJECT 不支援）；字串陣列 -> STRING_AGG + STRING_ESCAPE；數字轉文字前先 CAST 成 decimal(6,1)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q100-seed-check": {
+  "tag": "R",
+  "note": "全書最後：25 張基礎表列數核對",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 26,
+  "pg_errors": [],
+  "pg_rows": 26,
+  "status": "rewritten"
+ },
+ "Q100-trgm-pg": {
+  "tag": "P",
+  "note": "pg_extension / pg_trgm 為 PG 專屬",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q98-fulltext-attempt": {
+  "tag": "U",
+  "note": "額外：SQL Server 的全文檢索要先 CREATE FULLTEXT CATALOG / INDEX；Babelfish 不支援",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: 'CREATE FULLTEXT CATALOG' is not currently supported in Babelfish",
+   "error: sqlserver: 3903: ROLLBACK can only be used in transaction blocks"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ }
+}

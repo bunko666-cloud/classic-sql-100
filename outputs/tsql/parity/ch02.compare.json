@@ -1,0 +1,199 @@
+{
+ "Q11": {
+  "tag": "R",
+  "note": "COUNT(*) FILTER (WHERE ...) -> SUM(CASE WHEN ... THEN 1 ELSE 0 END) / 聚合內 CASE",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q12": {
+  "tag": "R",
+  "note": "FILTER -> SUM(CASE ...)；EXTRACT(MONTH FROM x) -> MONTH(x)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q12-crosstab-pg": {
+  "tag": "R",
+  "note": "tablefunc crosstab() -> 原生 PIVOT（不需擴充、欄位型別不必先宣告）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q13": {
+  "tag": "R",
+  "note": "CROSS JOIN LATERAL (VALUES ...) -> CROSS APPLY (VALUES ...)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 14,
+  "pg_errors": [],
+  "pg_rows": 14,
+  "status": "rewritten"
+ },
+ "Q13-nulls": {
+  "tag": "R",
+  "note": "LATERAL -> APPLY",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q14": {
+  "tag": "R",
+  "note": "GROUPING(a, b) 多參數：Babelfish 連 GROUPING_ID() 也不支援 -> GROUPING(a)*2 + GROUPING(b)；NULLS LAST -> CASE 排序鍵；USING -> ON",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 25,
+  "pg_errors": [],
+  "pg_rows": 25,
+  "status": "rewritten"
+ },
+ "Q15": {
+  "tag": "R",
+  "note": "FILTER -> CASE；GROUPING(city, tier) -> (GROUPING(city) * 2 + GROUPING(tier))",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q16": {
+  "tag": "R",
+  "note": "width_bucket 在 T-SQL 不存在 -> CROSS APPLY + CASE 自算桶號（<0 為 0，>=10000 為溢位桶 6）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q17": {
+  "tag": "R",
+  "note": "PERCENTILE_CONT/DISC ... WITHIN GROUP 當聚合在 T-SQL 只能當視窗函式（Babelfish 連視窗版都不支援，見 Q17-native）-> 以 ROW_NUMBER + 線性內插手算",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q18": {
+  "tag": "R",
+  "note": "STRING_AGG(DISTINCT ... ORDER BY) -> 先 DISTINCT 的 CTE，再 STRING_AGG ... WITHIN GROUP (ORDER BY)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 12,
+  "pg_errors": [],
+  "pg_rows": 12,
+  "status": "rewritten"
+ },
+ "Q19": {
+  "tag": "R",
+  "note": "generate_series(date, date, interval) -> 遞迴 CTE（WHERE d < 終點 作為深度保護）；to_char -> CONVERT(...,23)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 15,
+  "pg_errors": [],
+  "pg_rows": 15,
+  "status": "rewritten"
+ },
+ "Q20-margin": {
+  "tag": "R",
+  "note": "ROLLUP + mode() WITHIN GROUP -> T-SQL 無 mode()：先數各 qty 次數，取次數最大、平手取最小 qty；NULLS LAST -> CASE",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q20": {
+  "tag": "R",
+  "note": "STDDEV_POP -> STDEVP",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q12-pivot": {
+  "tag": "R",
+  "note": "道地 T-SQL：原生 PIVOT（與 Q12 同結果）",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q12",
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q17-native": {
+  "tag": "U",
+  "note": "道地 T-SQL（SQL Server 2012+）：PERCENTILE_CONT(...) WITHIN GROUP (ORDER BY ...) OVER () —— Babelfish 回 \"OVER is not supported for ordered-set aggregate\"",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q17",
+  "ts_errors": [
+   "error: sqlserver: 33557097: OVER is not supported for ordered-set aggregate percentile_cont"
+  ],
+  "ts_rows": 0,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "unsupported"
+ },
+ "Q19-generate-series": {
+  "tag": "U",
+  "note": "SQL Server 2022 的 GENERATE_SERIES(0,13)：Babelfish 可呼叫，但 value 欄位名稱無法引用（見前次清單 F18/F19）",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q19",
+  "ts_errors": [
+   "error: sqlserver: 33557097: column g.value does not exist"
+  ],
+  "ts_rows": 0,
+  "pg_errors": [],
+  "pg_rows": 15,
+  "status": "unsupported"
+ },
+ "Q14-groupingid": {
+  "tag": "U",
+  "note": "道地 T-SQL：GROUPING_ID(c.city, p.category) —— Babelfish 回 \"'' is not currently supported\"",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q14",
+  "ts_errors": [
+   "error: sqlserver: 33557097: '' is not currently supported in Babelfish"
+  ],
+  "ts_rows": 0,
+  "pg_errors": [],
+  "pg_rows": 25,
+  "status": "unsupported"
+ }
+}

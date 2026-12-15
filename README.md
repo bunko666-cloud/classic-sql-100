@@ -1,10 +1,13 @@
-# 經典 SQL 一百題（不受限 ANSI 版｜PostgreSQL 19 × Oracle 26ai 實戰對照）
+# 經典 SQL 一百題（不受限 ANSI 版｜PostgreSQL 19 × Oracle 26ai × T-SQL／Babelfish 實戰對照）
 
 > **公益開源・完全免費**：所有題目、腳本、實機輸出與講義皆可自由學習、轉載與改作（請註明出處）。
 
 多數 SQL 題庫只用 ANSI 的最小公約數，好讓答案「哪裡都能跑」。但真實的開發與 DBA 現場，寫得更短、跑得更快、併發下也安全的解法，往往來自各引擎的**原生語法**。本書刻意打破這個限制：100 題業務實戰，每題同時給出 **PostgreSQL 19.0** 與 **Oracle 26ai Free** 的原生最佳解。
 
-- **100 / 100 題在實機上跑過**：rocky2 測試機（PG 19.0 + Oracle 26ai Free），輸出逐字收錄，沒有任何手寫或捏造的結果。
+> **🆕 第三個版本：T-SQL（Babelfish for PostgreSQL 6.1.0）**。想把 SQL Server 應用搬到 PostgreSQL 的人，可以直接看這 100 題在 Babelfish 上跑得起來嗎：**3 題原樣相同、94 題改寫成 T-SQL 後結果與 PG 逐列相同、3 題行為有差異、0 題整題無法移植**，並整理出 11 個新發現的相容缺口與繞法。本版在 **Rocky Linux 10.3（aarch64／ARM64，Apple Silicon 上的虛擬機）** 上從原始碼編譯、實機驗證，原始碼未修改。詳見 [TSQL_BABELFISH.md](TSQL_BABELFISH.md)。
+
+- **100 / 100 題在實機上跑過**：Rocky Linux 10.3（x86_64）測試機（PG 19.0 + Oracle 26ai Free），輸出逐字收錄，沒有任何手寫或捏造的結果。
+- **T-SQL 版同樣 100 / 100 題實機驗證**：Rocky Linux 10.3（aarch64／ARM64）上的 Babelfish 6.1.0（PostgreSQL 18.4），以 usql 經 TDS 連線，輸出收在 [outputs/tsql/](outputs/tsql/)。
 - **雙引擎逐列比對**：每章的共同結果都用 CSV 依 `### 標籤` 逐列比對，共 **131 個比對區塊全部 MATCH**、0 錯誤。只屬於單一引擎的執行計畫與錯誤示範另外標示，不納入比對。
 - **每題四段式**：① 業務情境與目標 → ② ANSI／直覺寫法的痛點 → ③ 雙引擎原生最佳解 → ④ 原理解析（附實機輸出與執行計畫）。
 - **只驗證正確性、計畫形狀與鎖定語意**，不做壓力測試；計畫中的數字只有 Buffers／列數，不列耗時。
@@ -36,6 +39,16 @@
 createdb classic_sql_100
 psql -v ON_ERROR_STOP=1 -d classic_sql_100 -f schema/pg19/00_schema_and_seed.sql
 psql -v ON_ERROR_STOP=1 -d classic_sql_100 -f chapters/ch01_pg19.sql
+```
+
+**T-SQL／Babelfish 6.1.0**（用 [usql](https://github.com/xo/usql) 經 TDS 1433 連線；完整說明見 [TSQL_BABELFISH.md](TSQL_BABELFISH.md)）：
+
+```bash
+export BBF='ms://babelfish_user:<密碼>@localhost:1433'
+usql "$BBF/master?encrypt=disable"          -f schema/tsql-babelfish/00_create_db.sql
+usql "$BBF/classic_sql_100?encrypt=disable" -f schema/tsql-babelfish/01_ddl.sql
+usql "$BBF/classic_sql_100?encrypt=disable" -f schema/tsql-babelfish/02_seed.sql
+usql "$BBF/classic_sql_100?encrypt=disable" -f chapters/ch01_tsql.sql
 ```
 
 **Oracle 26ai Free**（以一般使用者連 PDB，例如 FREEPDB1）：

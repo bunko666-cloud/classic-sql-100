@@ -1,0 +1,139 @@
+Output format is csv.
+Null display is "NULL".
+### Q91
+order_id,recon_status,ledger_amt,gateway_amt,diff,order_status
+1019,AMOUNT_DIFF,3980.00,3890.00,-90.00,PAID
+1023,EXTRA_AT_GATEWAY,NULL,3490.00,3490.00,CANCELLED
+1025,MISSING_AT_GATEWAY,1380.00,NULL,-1380.00,PAID
+### Q91-summary
+recon_group,n,ledger_sum,gateway_sum,net_diff
+AMOUNT_DIFF,1,3980.00,3890.00,-90.00
+EXTRA_AT_GATEWAY,1,0.00,3490.00,3490.00
+MISSING_AT_GATEWAY,1,1380.00,0.00,-1380.00
+OK,7,26950.00,26950.00,0.00
+TOTAL,10,32310.00,34330.00,2020.00
+### Q92
+order_id,tier,amount,plan_name,pct,discount,net_amount
+1001,VIP,3980.00,VIP加碼3%+週年慶8%+滿千折5%,16.00,637.0000,3343.0000
+1002,GOLD,3350.00,週年慶8%+滿千折5%,13.00,436.0000,2914.0000
+1003,NORMAL,1670.00,滿千折5%,5.00,84.0000,1586.0000
+1004,VIP,4280.00,VIP加碼3%+週年慶8%+滿千折5%,16.00,685.0000,3595.0000
+1005,VIP,2990.00,VIP加碼3%+週年慶8%+滿千折5%,16.00,478.0000,2512.0000
+1007,GOLD,2770.00,週年慶8%+滿千折5%,13.00,360.0000,2410.0000
+1009,NORMAL,4150.00,週年慶8%+滿千折5%,13.00,540.0000,3610.0000
+1010,NULL,2670.00,週年慶8%+滿千折5%,13.00,347.0000,2323.0000
+### Q93-alloc
+ship_id,batch_id,alloc_qty,unit_cost
+S1,B1,3,1700
+S2,B1,2,1700
+S2,B2,2,1800
+S3,B2,2,1800
+S3,B3,3,1900
+### Q93
+ship_id,qty,revenue,fifo_cost,gross_profit
+S1,3,8970,5100,3870
+S2,4,11960,7000,4960
+S3,5,14950,9300,5650
+### Q94
+from_acct,window_start,n_high_risk,total_amount,targets
+A07,"2026-06-09 10:05",3,210000.00,"A03,A06,A08"
+### Q95
+disrupted,n_impacted,max_lead_days,risk_score
+S03,6,77,137
+S07,2,12,32
+### Q95-alternate
+impacted,has_alternate,alt_min_days,alt_path
+S01,Y,21,S04->S01
+S02,Y,31,S04->S01->S02
+S05,Y,23,S04->S10->S05
+S06,Y,35,S04->S10->S05->S06
+S08,Y,44,S04->S10->S05->S06->S08
+S09,N,NULL,NULL
+### Q96
+room_code,room_type,priced_nights,gross,stay_discount,net_total,price_rank
+R102,STANDARD,5,13000.00,1300.0000,11700.0000,1
+R101,STANDARD,5,14000.00,1400.0000,12600.0000,2
+R202,DELUXE,5,19500.00,1950.0000,17550.0000,3
+R201,DELUXE,5,21000.00,2100.0000,18900.0000,4
+R302,FAMILY,5,26000.00,2600.0000,23400.0000,5
+### Q97
+order_id,customer_id,order_at,touch_event,source,campaign
+1016,5,"06-02 11:30",NULL,direct,NULL
+1017,2,"06-05 18:00",5,google,NULL
+1018,1,"06-10 12:00",1,line,summer
+1019,1,"06-10 12:00",1,line,summer
+1020,4,"06-12 08:30",NULL,direct,NULL
+1025,6,"06-28 22:00",NULL,direct,NULL
+1026,3,"06-29 07:00",9,direct,NULL
+### Q97-summary
+source,orders,revenue
+direct,4,17140.00
+line,2,4870.00
+google,1,1290.00
+### Q98
+article_id,title,score
+3,"JSON 欄位設計的五個陷阱",5
+1,"PostgreSQL 19 新功能總覽",1
+### Q98-fts-pg
+### Q98-trgm-pg
+### Q98-fulltext-attempt
+error: sqlserver: 33557097: 'CREATE FULLTEXT CATALOG' is not currently supported in Babelfish
+error: sqlserver: 3903: ROLLBACK can only be used in transaction blocks
+### Q99-before
+customer_id,n_orders,spend,last_order,n_items,spend_rank
+5,3,19450.00000000,2026-08-08,5,1
+8,2,14761.00000000,2026-11-11,4,2
+1,5,14110.00000000,2026-06-10,8,3
+2,4,11590.00000000,2026-12-03,7,4
+14,2,7780.00000000,2026-11-11,5,5
+12,2,5061.00000000,2026-06-14,3,6
+3,2,5040.00000000,2026-05-01,4,7
+10,2,4940.00000000,2026-06-25,4,8
+11,1,4680.00000000,2026-05-22,2,9
+7,1,4150.00000000,2026-03-28,2,10
+6,1,1380.00000000,2026-06-28,1,11
+### Q99-after
+customer_id,n_orders,spend,last_order,n_items,spend_rank
+5,3,19450.00,2026-08-08,5,1
+8,2,14761.00,2026-11-11,4,2
+1,5,14110.00,2026-06-10,8,3
+2,4,11590.00,2026-12-03,7,4
+14,2,7780.00,2026-11-11,5,5
+12,2,5061.00,2026-06-14,3,6
+3,2,5040.00,2026-05-01,4,7
+10,2,4940.00,2026-06-25,4,8
+11,1,4680.00,2026-05-22,2,9
+7,1,4150.00,2026-03-28,2,10
+6,1,1380.00,2026-06-28,1,11
+### Q99-plan-pg
+### Q100
+period,revenue,prev_revenue,mom_pct,yoy_pct,paid_orders,aov,top3_json,alerts_json
+2026-06,32310,12711,154.2000,NULL,9,3590.0000,"[{""qty"": 1, ""sku"": ""SKU-HA-002"", ""revenue"": 8990}, {""qty"": 2, ""sku"": ""SKU-3C-001"", ""revenue"": 5980}, {""qty"": 1, ""sku"": ""SKU-HA-001"", ""revenue"": 3990}]","[""CANCEL_RATE_8.3%"",""ERROR_EVENTS_17"",""OUT_OF_STOCK_SKU-FD-003""]"
+### Q100-seed-check
+table_name,row_count,total_rows,n_tables
+booking.job_queue,10,371,25
+booking.rate_history,15,371,25
+booking.reservations,15,371,25
+booking.rooms,6,371,25
+booking.stock_ticks,24,371,25
+booking.user_logins,23,371,25
+events.app_events,31,371,25
+events.articles,8,371,25
+events.metric_samples,12,371,25
+hierarchy.accounts,8,371,25
+hierarchy.bom_edges,14,371,25
+hierarchy.employees,13,371,25
+hierarchy.suppliers,10,371,25
+hierarchy.supply_links,11,371,25
+hierarchy.transfers,15,371,25
+shop.blocklist,3,371,25
+shop.customers,14,371,25
+shop.inventory_ledger,19,371,25
+shop.order_items,51,371,25
+shop.order_snapshot_new,8,371,25
+shop.order_snapshot_old,8,371,25
+shop.orders,30,371,25
+shop.products,13,371,25
+shop.promo_rules,6,371,25
+shop.sales_targets,4,371,25
+### Q100-trgm-pg

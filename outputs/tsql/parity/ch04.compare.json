@@ -1,0 +1,163 @@
+{
+ "Q31-nodistinct": {
+  "tag": "R",
+  "note": "DATE - ROW_NUMBER()::int -> DATEADD(DAY, -ROW_NUMBER() OVER (...), 日期)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q31-islands": {
+  "tag": "R",
+  "note": "同上",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 11,
+  "pg_errors": [],
+  "pg_rows": 11,
+  "status": "rewritten"
+ },
+ "Q31": {
+  "tag": "R",
+  "note": "DISTINCT ON -> ROW_NUMBER() = 1",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q32": {
+  "tag": "R",
+  "note": "DATE - DATE -> DATEDIFF；DISTINCT ON -> ROW_NUMBER",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q33": {
+  "tag": "S",
+  "note": "LEAD 找缺口，語法相同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "same"
+ },
+ "Q33-list-pg": {
+  "tag": "R",
+  "note": "generate_series -> 遞迴 CTE（終點為深度保護）+ EXCEPT",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q34": {
+  "tag": "R",
+  "note": "range_agg(daterange) 無對應 -> 以「前面最大 check_out」判斷是否與前段重疊/相鄰，累計旗標分島後取 MIN/MAX（半開區間：check_in = 前段 check_out 視為相鄰合併）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q34-multirange-pg": {
+  "tag": "P",
+  "note": "datemultirange 為 PG 專屬型別（輸出 {[a,b),...} 格式），T-SQL 無對應；等價結果見 Q34",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q35": {
+  "tag": "R",
+  "note": "僅 schema 前綴與 to_char -> CONVERT；其餘（LAG、SUM OVER、HAVING）相同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q36": {
+  "tag": "R",
+  "note": "IS NOT DISTINCT FROM -> (a = b OR (a IS NULL AND b IS NULL))；array_agg(...ORDER BY ... DESC)[1] -> ROW_NUMBER 標記該段最後一列；具名 WINDOW -> 內嵌",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q37": {
+  "tag": "R",
+  "note": "RANGE BETWEEN INTERVAL '10 minutes' PRECEDING（T-SQL 視窗 RANGE 不支援數值/時間偏移）-> 相關子查詢計數",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q37-summary": {
+  "tag": "R",
+  "note": "同上",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q38": {
+  "tag": "R",
+  "note": "::date -> CAST；日期相減 -> DATEDIFF；USING -> ON",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 10,
+  "pg_errors": [],
+  "pg_rows": 10,
+  "status": "rewritten"
+ },
+ "Q39": {
+  "tag": "R",
+  "note": "具名 WINDOW -> 內嵌 OVER；USING -> ON；LAG(decimal) 回傳 numeric(38,8)，後續 / 運算 Arithmetic overflow -> 先 CAST 回 decimal(10,2)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q40": {
+  "tag": "R",
+  "note": "datemultirange 集合差無對應 -> 7 月逐日日曆（遞迴 CTE）排除被占用日，再以「日期 - ROW_NUMBER」分島，free_to = 最後空檔日 + 1",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 12,
+  "pg_errors": [],
+  "pg_rows": 12,
+  "status": "rewritten"
+ }
+}

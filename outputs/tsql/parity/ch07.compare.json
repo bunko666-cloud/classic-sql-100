@@ -1,0 +1,201 @@
+{
+ "Q61": {
+  "tag": "R",
+  "note": "payload @> '{\"device\":{\"os\":\"iOS\"}}' -> JSON_VALUE(payload, '$.device.os') = 'iOS'；#>> -> JSON_VALUE（無 GIN 索引可用）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q61-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN 示範 GIN 索引；T-SQL 無 JSON 索引（需用計算欄位 + 一般索引）",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q62": {
+  "tag": "R",
+  "note": "jsonb_path_query 的 JSONPath 篩選 ? (@.price > 1000) -> OPENJSON(..., '$.items') WITH (...) + WHERE（T-SQL 路徑不支援篩選語法）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q63": {
+  "tag": "R",
+  "note": "jsonb_array_elements WITH ORDINALITY -> OPENJSON（預設綱要的 [key] 為 0 起算索引，+1 對齊）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q64": {
+  "tag": "R",
+  "note": "jsonb_build_object / jsonb_agg -> 巢狀 FOR JSON PATH；空陣列用 ISNULL(..., '[]') 再以 JSON_QUERY 包住避免被當字串跳脫",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q65": {
+  "tag": "R",
+  "note": "jsonb_set 兩層 + '- tags' -> 巢狀 JSON_MODIFY；? 'tags'（鍵存在）-> JSON_QUERY/JSON_VALUE 非 NULL",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q65-doc-pg": {
+  "tag": "R",
+  "note": "整份新文件。重點：JSON_MODIFY(..., 6) 的裸數字常值會被寫成字串 \"6\"，必須 CAST(6 AS int) 才寫成 JSON 數字（見 Q65-doc-literal）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q65-lax-pg": {
+  "tag": "D",
+  "note": "jsonb_set(..., NULL) 會讓整份文件變 NULL、jsonb_set_lax 才能 delete_key；T-SQL 的 JSON_MODIFY(..., NULL) 本來就是「刪鍵」，沒有「NULL 毒死整份文件」的陷阱 -> set_null_kills_doc 恆為 false",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "differs",
+  "diff": [
+   {
+    "pg": "true|{\"method\":\"credit_card\"}",
+    "ts": "false|{\"method\":\"credit_card\"}"
+   }
+  ]
+ },
+ "Q65-update-pg": {
+  "tag": "D",
+  "note": "另：JSON_MODIFY 寫入 bit 值會變成字串 \"1\"（非 JSON true），故 reviewed 與 PG 的 true 不同。SAVEPOINT + UPDATE ... RETURNING -> BEGIN TRAN + UPDATE ... OUTPUT inserted.* + ROLLBACK（批次以 select 起頭，避免 usql 攔截 BEGIN）",
+  "in_pg": true,
+  "in_ts": true,
+  "pg_ref": "PG18-equivalent",
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "differs",
+  "diff": [
+   {
+    "pg": "4|{\"installments\":6,\"method\":\"credit_card\"}|true",
+    "ts": "4|{\"installments\":6,\"method\":\"credit_card\"}|1"
+   }
+  ]
+ },
+ "Q66": {
+  "tag": "R",
+  "note": "jsonb_each / jsonb_typeof -> OPENJSON 預設綱要的 type 碼 (0 null,1 string,2 number,3 boolean,4 array,5 object) 轉成型別名；string_agg(DISTINCT) -> 先 DISTINCT 再 STRING_AGG",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 17,
+  "pg_errors": [],
+  "pg_rows": 17,
+  "status": "rewritten"
+ },
+ "Q67": {
+  "tag": "R",
+  "note": "tags @> ARRAY[...] / && / cardinality -> 對 OPENJSON(tags) 計數；布林欄位 -> CAST(CASE ... AS bit)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q67-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN 示範 GIN 索引",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q68": {
+  "tag": "R",
+  "note": "regexp_split_to_table -> STRING_SPLIT；btrim -> LTRIM(RTRIM())；string_agg(DISTINCT) -> 先 DISTINCT",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q69": {
+  "tag": "R",
+  "note": "jsonb_each 兩份設定 FULL JOIN -> OPENJSON；IS DISTINCT FROM -> 鍵缺一邊或值不同；value::text -> OPENJSON 的 value（字串無引號，物件為原文）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q70": {
+  "tag": "R",
+  "note": "unnest(readings) WITH ORDINALITY -> OPENJSON（[key]+1 為欄位序）；percentile_cont(0.95) WITHIN GROUP -> 手算線性內插；FILTER -> SUM(CASE)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q64-json-object": {
+  "tag": "U",
+  "note": "SQL Server 2022 的 JSON_OBJECT / JSON_ARRAY 建構函式",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: syntax error near ''id'' at line 2 and character position 19"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ },
+ "Q65-doc-literal": {
+  "tag": "D",
+  "note": "同 Q65-doc-pg，但保留原本的裸數字常值 6：Babelfish 寫成字串 \"6\"（SQL Server 則是數字 6）",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q65-doc-pg",
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "differs",
+  "diff": [
+   {
+    "pg": "{\"amount\":3980,\"pay\":{\"bank\":\"CTBC\",\"installments\":6,\"method\":\"credit_card\"},\"txn\":\"T-0001\"}",
+    "ts": "{\"amount\":3980,\"pay\":{\"bank\":\"CTBC\",\"installments\":\"6\",\"method\":\"credit_card\"},\"txn\":\"T-0001\"}"
+   }
+  ]
+ }
+}

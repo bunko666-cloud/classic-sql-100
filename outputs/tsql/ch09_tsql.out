@@ -1,0 +1,171 @@
+Output format is csv.
+Null display is "NULL".
+### Q81
+job_id,job_type,priority,run_after
+2,email,1,"06-01 09:00"
+8,sms,2,"06-01 09:10"
+10,report,5,"06-01 08:30"
+1,email,5,"06-01 09:00"
+### Q82-optimistic-pg
+_m
+
+who,balance,version
+B,700.00,2
+
+who,balance,version
+### Q82
+wallet_id,balance,version
+1,700.00,2
+### Q83-p1
+order_id,order_at
+1030,"2026-12-03 20:00"
+1029,"2026-11-11 00:00"
+1028,"2026-11-11 00:00"
+1027,"2026-08-08 10:00"
+1026,"2026-06-29 07:00"
+### Q83-p2
+order_id,order_at
+1025,"2026-06-28 22:00"
+1024,"2026-06-25 17:00"
+1023,"2026-06-22 13:00"
+1022,"2026-06-20 09:45"
+1021,"2026-06-14 20:15"
+### Q83-p3
+order_id,order_at
+1020,"2026-06-12 08:30"
+1019,"2026-06-10 12:00"
+1018,"2026-06-10 12:00"
+1017,"2026-06-05 18:00"
+1016,"2026-06-02 11:30"
+### Q83-offset
+order_id,order_at
+1020,"2026-06-12 08:30"
+1019,"2026-06-10 12:00"
+1018,"2026-06-10 12:00"
+1017,"2026-06-05 18:00"
+1016,"2026-06-02 11:30"
+### Q83-plan-pg
+### Q84
+n_extract,n_june_range,n_june_extract
+30,12,12
+### Q84-plan-pg
+### Q84-fbi-pg
+ALTER TABLE
+CREATE INDEX
+result,indexed_rows
+"index created",30
+### Q85
+order_id,status,total_amount
+1001,PAID,3980.00
+### Q85-plan-pg
+### Q86
+_m
+
+customer_id,full_name,n_orders,amount
+1,陳艾美,5,14110.00
+5,黃大衛,4,27540.00
+8,張葛瑞,3,24741.00
+13,蘇凱莉,0,0.00
+### Q87
+customer_id,order_at,total_amount
+3,2026-06-29,1290.00
+### Q87-plan-pg
+### Q87-indexed-rows
+### Q88-or
+order_id,customer_id,status
+1001,1,PAID
+1004,1,SHIPPED
+1013,1,PAID
+1018,1,PAID
+1019,1,PAID
+1020,4,PENDING
+1026,3,PENDING
+### Q88-union
+order_id,customer_id,status
+1001,1,PAID
+1004,1,SHIPPED
+1013,1,PAID
+1018,1,PAID
+1019,1,PAID
+1020,4,PENDING
+1026,3,PENDING
+### Q88-plan-pg
+### Q89
+table_name,exact_rows
+app_events,31
+order_items,51
+orders,30
+### Q89-estimate-pg
+### Q89-estimate-tsql
+table_name,est_rows
+app_events,0
+order_items,51
+orders,30
+### Q87-showplan
+CREATE INDEX
+SET
+"QUERY PLAN"
+"Query Text: select customer_id, order_at, total_amount from shop.orders where status = 'PENDING' and customer_id = 3"
+"Seq Scan on orders  (cost=0.00..1.45 rows=1 width=23)"
+"  Filter: (((status)::""varchar"" = 'PENDING'::""varchar"") AND (customer_id = 3))"
+
+1
+"Babelfish T-SQL Batch Parsing Time: 0.125 ms"
+SET
+### Q84-showplan
+CREATE INDEX
+SET
+"QUERY PLAN"
+"Query Text: select count(*) from shop.orders where year(order_at) = 2026 and month(order_at) = 6"
+"Aggregate  (cost=16.46..16.47 rows=1 width=4)"
+"  ->  Seq Scan on orders  (cost=0.00..16.45 rows=1 width=0)"
+"        Filter: ((year(order_at) = 2026) AND (month(order_at) = 6))"
+
+1
+"Babelfish T-SQL Batch Parsing Time: 0.217 ms"
+SET
+SET
+"QUERY PLAN"
+"Query Text: select count(*) from shop.orders where order_at >= cast('2026-06-01 00:00:00 +08:00' as datetimeoffset) and order_at < cast('2026-07-01 00:00:00 +08:00' as datetimeoffset)"
+"Aggregate  (cost=1.48..1.49 rows=1 width=4)"
+"  ->  Seq Scan on orders  (cost=0.00..1.45 rows=12 width=0)"
+"        Filter: ((order_at >= '2026-06-01 00:00:00 +08:00'::datetimeoffset) AND (order_at < '2026-07-01 00:00:00 +08:00'::datetimeoffset))"
+
+1
+"Babelfish T-SQL Batch Parsing Time: 0.155 ms"
+SET
+### Q89-updatestats
+error: sqlserver: 33557097: 'UPDATE STATISTICS' is not currently supported in Babelfish
+error: sqlserver: 3903: ROLLBACK can only be used in transaction blocks
+### Q85-strict-pg
+r
+error: sqlserver: 33557097: invalid input syntax for type integer: "SKU-3C-001"
+### Q90-seed-check
+table_name,row_count,total_rows,n_tables
+booking.job_queue,10,371,25
+booking.rate_history,15,371,25
+booking.reservations,15,371,25
+booking.rooms,6,371,25
+booking.stock_ticks,24,371,25
+booking.user_logins,23,371,25
+events.app_events,31,371,25
+events.articles,8,371,25
+events.metric_samples,12,371,25
+hierarchy.accounts,8,371,25
+hierarchy.bom_edges,14,371,25
+hierarchy.employees,13,371,25
+hierarchy.suppliers,10,371,25
+hierarchy.supply_links,11,371,25
+hierarchy.transfers,15,371,25
+shop.blocklist,3,371,25
+shop.customers,14,371,25
+shop.inventory_ledger,19,371,25
+shop.order_items,51,371,25
+shop.order_snapshot_new,8,371,25
+shop.order_snapshot_old,8,371,25
+shop.orders,30,371,25
+shop.products,13,371,25
+shop.promo_rules,6,371,25
+shop.sales_targets,4,371,25
+leftover_demo_indexes
+0

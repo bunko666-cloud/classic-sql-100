@@ -1,0 +1,289 @@
+{
+ "Q71-upsert-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) MERGE / INSERT ... ON CONFLICT -> UPDATE（只改有變的列）+ INSERT ... WHERE NOT EXISTS；用 @@ROWCOUNT 回報第一次與第二次的筆數（冪等：第二次 0 / 0）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q71": {
+  "tag": "R",
+  "note": "驗證 SELECT",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q72-returning-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) UPDATE ... RETURNING old/new -> OUTPUT inserted.（UPDATE 的 OUTPUT deleted.col 在 Babelfish 會失敗，見 Q72-output-deleted，故只取 new 值）；now() -> SYSDATETIMEOFFSET()（批次以 select 起頭才能看到 OUTPUT 結果集）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q72": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q73-move-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) 可寫入的 CTE 鏈（DELETE ... RETURNING 餵 INSERT）在 T-SQL 不存在 -> 暫存表 + DELETE ... OUTPUT deleted.* INTO #archive（先子表後父表）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 0,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q73": {
+  "tag": "R",
+  "note": "string_agg(order_id::text, ',' ORDER BY ...) -> STRING_AGG(CAST(...)) WITHIN GROUP",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q74-deduct-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) 條件式扣庫存：OUTPUT inserted.* 取代 RETURNING；扣 30 條件不成立 0 列，扣 15 成功",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q74": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q75-update-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) UPDATE ... FROM (子查詢) + RETURNING old/new：T-SQL 的 UPDATE ... FROM ... OUTPUT inserted.* 在 Babelfish 會失敗（見 Q75-update-from-output），故此處不帶 OUTPUT；IS DISTINCT FROM -> (a IS NULL OR a <> b)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "rewritten"
+ },
+ "Q75": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 15,
+  "pg_errors": [],
+  "pg_rows": 15,
+  "status": "same"
+ },
+ "Q76-delete-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) DELETE ... USING ... RETURNING -> DELETE oi OUTPUT deleted.* FROM ... JOIN",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "rewritten"
+ },
+ "Q76": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q77-merge-pg": {
+  "tag": "U",
+  "note": "MERGE（含 WHEN NOT MATCHED BY SOURCE）在 Babelfish 完全不支援",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: 'MERGE' is not currently supported in Babelfish",
+   "error: sqlserver: 3903: ROLLBACK can only be used in transaction blocks"
+  ],
+  "ts_rows": 0,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "unsupported"
+ },
+ "Q77": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q78-before-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) 無主鍵暫存表 + 完全重複的列：PG 用 ctid 區分；T-SQL 沒有 ctid，需先有可區分的欄位 -> 這裡給暫存表一個 IDENTITY rid",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 10,
+  "status": "rewritten"
+ },
+ "Q78-delete-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) ctid + DELETE ... USING -> 以 rid 為鍵 DELETE ... JOIN（可寫入 CTE 的標準解法在 Babelfish 不支援，見 Q78-cte-delete）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "rewritten"
+ },
+ "Q78": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q79-claim-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) FOR UPDATE SKIP LOCKED -> WITH (UPDLOCK, READPAST)；唯一索引需加 WHERE claimed_by IS NOT NULL（T-SQL 唯一索引只允許一個 NULL，PG 的 NULL 不互相衝突）；PREPARE/EXECUTE -> 以變數 @u 重複同一語句",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 8,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q79": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "same"
+ },
+ "Q80-cte-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) 單一語句的可寫入 CTE 鏈 -> 交易內四步 + @@ROWCOUNT 判斷「購物車全部扣得到才建單」+ SCOPE_IDENTITY()",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q80": {
+  "tag": "R",
+  "note": "now() 之後的時間比較改用 +08:00 datetimeoffset 常值",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q80-seed-check": {
+  "tag": "R",
+  "note": "第 8 章結束後 25 張表的列數必須等於 Seed（371 列）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 26,
+  "pg_errors": [],
+  "pg_rows": 26,
+  "status": "rewritten"
+ },
+ "Q72-output-deleted": {
+  "tag": "U",
+  "note": "UPDATE ... OUTPUT deleted.stock_qty（取舊值）-> Babelfish 報 relation \"products\" does not exist",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: relation \"products\" does not exist"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ },
+ "Q75-update-from-output": {
+  "tag": "U",
+  "note": "UPDATE ... FROM ... JOIN ... OUTPUT inserted.*（SQL Server 常見寫法）-> Babelfish 報 missing FROM-clause entry",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: missing FROM-clause entry for table \"s\""
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ },
+ "Q77-three-step": {
+  "tag": "N",
+  "note": "改寫：UPDATE（變更）+ INSERT ... WHERE NOT EXISTS（新品）+ UPDATE（來源消失 -> 軟刪除）三條語句，包在同一個交易",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "status": "extra-ok"
+ },
+ "Q78-cte-delete": {
+  "tag": "U",
+  "note": "SQL Server 去重慣用法：WITH d AS (SELECT ..., ROW_NUMBER() OVER (...) rn FROM t) DELETE FROM d WHERE rn > 1 —— Babelfish 不支援（relation \"d\" does not exist）",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: relation \"d\" does not exist"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ }
+}

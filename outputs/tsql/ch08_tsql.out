@@ -1,0 +1,176 @@
+Output format is csv.
+Null display is "NULL".
+### Q71-upsert-pg
+_m
+
+pass,updated,inserted
+first,1,1
+_m
+
+pass,updated,inserted
+second,0,0
+### Q71
+sku,product_name,unit_price,stock_qty,is_active
+SKU-3C-001,無線耳機,2790.00,45,true
+SKU-LF-004,露營燈,1590.00,25,true
+### Q72-returning-pg
+_m
+
+product_id,new_stock
+2,77
+
+ledger_id,product_id,delta_qty
+10005,2,-3
+### Q72
+sku,stock_qty,ledger_rows,ledger_sum
+SKU-3C-002,77,3,75
+### Q72-output-deleted
+_m
+error: sqlserver: 33557097: relation "products" does not exist
+### Q73-move-pg
+_m
+### Q73
+orders_left,items_left,orders_archived,items_archived,archived_ids
+28,48,2,3,"1006,1023"
+### Q74-deduct-pg
+_m
+
+product_id,stock_qty
+
+product_id,stock_qty
+3,5
+### Q74
+product_id,sku,stock_qty
+3,SKU-3C-003,5
+### Q75-update-pg
+_m
+
+updated_rows
+4
+### Q75
+customer_id,full_name,tier
+1,陳艾美,GOLD
+2,林柏宏,GOLD
+3,王凱西,NORMAL
+4,陳艾美,NORMAL
+5,黃大衛,VIP
+6,吳依娃,SUSPENDED
+7,李法蘭,NORMAL
+8,張葛瑞,GOLD
+9,林柏宏,NORMAL
+10,蔡亨利,NORMAL
+11,何艾薇,NORMAL
+12,郭傑克,NORMAL
+13,蘇凱莉,NORMAL
+14,楊立歐,NORMAL
+### Q75-update-from-output
+_m
+error: sqlserver: 33557097: missing FROM-clause entry for table "s"
+### Q76-delete-pg
+_m
+
+order_item_id,order_id,product_id
+10,1006,2
+11,1006,6
+39,1023,3
+### Q76
+items_left,cancelled_items_left
+48,0
+### Q77-merge-pg
+error: sqlserver: 33557097: 'MERGE' is not currently supported in Babelfish
+error: sqlserver: 3903: ROLLBACK can only be used in transaction blocks
+### Q77-three-step
+_m
+
+updated,inserted,soft_deleted
+2,1,1
+### Q77
+sku,product_name,unit_price,stock_qty,is_active
+SKU-FD-001,高山茶葉,950.00,70,true
+SKU-FD-002,手工果醬,350.00,25,true
+SKU-FD-003,堅果禮盒,1290.00,0,false
+SKU-FD-004,烏魚子,1880.00,12,true
+### Q78-before-pg
+_m
+
+rid,sku,price,logged
+1,SKU-3C-001,2990.00,2026-06-01
+2,SKU-3C-001,2990.00,2026-06-01
+3,SKU-3C-001,2790.00,2026-07-01
+4,SKU-3C-002,990.00,2026-06-01
+5,SKU-3C-002,990.00,2026-06-01
+6,SKU-HA-001,3990.00,2026-06-01
+7,SKU-HA-001,3690.00,2026-08-01
+8,SKU-HA-001,3690.00,2026-08-01
+### Q78-delete-pg
+_m
+
+rid,sku,price
+1,SKU-3C-001,2990.00
+2,SKU-3C-001,2990.00
+4,SKU-3C-002,990.00
+6,SKU-HA-001,3990.00
+7,SKU-HA-001,3690.00
+### Q78
+sku,price,logged
+SKU-3C-001,2790.00,2026-07-01
+SKU-3C-002,990.00,2026-06-01
+SKU-HA-001,3690.00,2026-08-01
+### Q78-cte-delete
+_m
+error: sqlserver: 33557097: relation "d" does not exist
+### Q79-claim-pg
+_m
+
+coupon_id,claimed_by
+1,101
+
+coupon_id,claimed_by
+2,102
+
+coupon_id,claimed_by
+
+coupon_id,claimed_by
+3,103
+
+coupon_id,claimed_by
+### Q79
+coupon_id,campaign,claimed_by
+1,XMAS,101
+2,XMAS,102
+3,XMAS,103
+### Q80-cte-pg
+_m
+
+stock_rows_updated,new_order_id
+2,10003
+### Q80
+n_orders,n_items,n_ledger,stock_p1,stock_p8,new_order_total
+31,53,21,48,117,8050.00
+### Q80-seed-check
+table_name,row_count,total_rows,n_tables
+booking.job_queue,10,371,25
+booking.rate_history,15,371,25
+booking.reservations,15,371,25
+booking.rooms,6,371,25
+booking.stock_ticks,24,371,25
+booking.user_logins,23,371,25
+events.app_events,31,371,25
+events.articles,8,371,25
+events.metric_samples,12,371,25
+hierarchy.accounts,8,371,25
+hierarchy.bom_edges,14,371,25
+hierarchy.employees,13,371,25
+hierarchy.suppliers,10,371,25
+hierarchy.supply_links,11,371,25
+hierarchy.transfers,15,371,25
+shop.blocklist,3,371,25
+shop.customers,14,371,25
+shop.inventory_ledger,19,371,25
+shop.order_items,51,371,25
+shop.order_snapshot_new,8,371,25
+shop.order_snapshot_old,8,371,25
+shop.orders,30,371,25
+shop.products,13,371,25
+shop.promo_rules,6,371,25
+shop.sales_targets,4,371,25

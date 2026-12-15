@@ -1,0 +1,226 @@
+{
+ "Q01-ansi": {
+  "tag": "S",
+  "note": "相關子查詢取 MAX(order_at)；同秒平手會冒出 2 列",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "same"
+ },
+ "Q01": {
+  "tag": "R",
+  "note": "DISTINCT ON -> ROW_NUMBER() = 1；to_char -> CONVERT(...,120)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 14,
+  "pg_errors": [],
+  "pg_rows": 14,
+  "status": "rewritten"
+ },
+ "Q01-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN (COSTS OFF)：執行計畫輸出為 PG 專屬格式，不比對",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q02": {
+  "tag": "R",
+  "note": "array_agg(...)[1] -> ROW_NUMBER 標記最高/最低列再條件聚合",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q03": {
+  "tag": "R",
+  "note": "LATERAL + FETCH FIRST 3 ROWS WITH TIES -> RANK() <= 3（並列第 3 名一併帶出）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 12,
+  "pg_errors": [],
+  "pg_rows": 12,
+  "status": "rewritten"
+ },
+ "Q03-rank": {
+  "tag": "R",
+  "note": "具名 WINDOW w 子句不支援 -> 每個 OVER 內重複寫 PARTITION/ORDER",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q04": {
+  "tag": "R",
+  "note": "LATERAL + LIMIT 2 -> CROSS APPLY + TOP 2；日期算術改 DATEADD，且以 +08:00 的 datetimeoffset 比較（DATE 轉 datetimeoffset 預設 +00:00，與 PG 的 session 時區 Asia/Taipei 不同）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 20,
+  "pg_errors": [],
+  "pg_rows": 20,
+  "status": "rewritten"
+ },
+ "Q05-summary": {
+  "tag": "R",
+  "note": "預設定序大小寫不分：COUNT(DISTINCT email) 需 COLLATE Latin1_General_BIN2 才能像 PG（C 定序）區分 AMY.CHEN 與 amy.chen",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q05": {
+  "tag": "R",
+  "note": "ARRAY_AGG -> STRING_AGG WITHIN GROUP，手工加 { } 對齊 PG 陣列格式；相關子查詢引用 GROUP BY 運算式（lower(email)）在 Babelfish 報錯 -> 拆成 CTE 再 JOIN；string_agg(DISTINCT) -> 先 DISTINCT 再聚合",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q06": {
+  "tag": "R",
+  "note": "md5() -> SUBSTRING(sys.fn_varbintohexstr(HASHBYTES('MD5', ...)),3,32)（Babelfish 的 CONVERT(varchar, varbinary, 2) 會忽略 style、回傳原始位元組，不是十六進位字串）；NULL 排序：T-SQL 預設 NULL 最小，改以 CASE 排到最後",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 11,
+  "pg_errors": [],
+  "pg_rows": 11,
+  "status": "rewritten"
+ },
+ "Q06-tablesample-pg": {
+  "tag": "P",
+  "note": "TABLESAMPLE BERNOULLI (50) REPEATABLE (42)：隨機抽樣演算法為各引擎專屬，結果本就不可比",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q07-notin": {
+  "tag": "S",
+  "note": "NOT IN 遇 NULL 陷阱，兩邊皆回 0",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q07": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "same"
+ },
+ "Q07-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN 輸出為 PG 專屬格式",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q08-except": {
+  "tag": "S",
+  "note": "EXCEPT 視 NULL = NULL",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "same"
+ },
+ "Q08": {
+  "tag": "R",
+  "note": "(a,b,c) IS DISTINCT FROM (...) 列建構子比較在 T-SQL 不存在 -> NOT EXISTS (SELECT ... INTERSECT SELECT ...) 做 NULL 安全比較",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q09": {
+  "tag": "R",
+  "note": "array_position(ARRAY[...], tier) NULLS LAST -> CASE 排序鍵（不在清單與 NULL 都排最後）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 15,
+  "pg_errors": [],
+  "pg_rows": 15,
+  "status": "rewritten"
+ },
+ "Q10": {
+  "tag": "R",
+  "note": "array_agg(DISTINCT ... ORDER BY) / bool_or -> 先 DISTINCT 的 CTE + STRING_AGG + MAX(CASE) 條件聚合",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q10-array-pg": {
+  "tag": "P",
+  "note": "陣列運算子 @>、&& 為 PG 專屬；T-SQL 等價寫法即上面 Q10 的條件聚合",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q03-apply-ties": {
+  "tag": "U",
+  "note": "道地 T-SQL 寫法：CROSS APPLY (SELECT TOP 3 WITH TIES ...) —— Babelfish 不支援 TOP WITH TIES",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: Target list missing from TOP clause"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ },
+ "Q05-summary-ci": {
+  "tag": "D",
+  "note": "不加 COLLATE：預設 CI 定序下 distinct_raw 比 PG 少（大小寫視為相同）",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "status": "extra-differs"
+ },
+ "Q08-isdistinct": {
+  "tag": "U",
+  "note": "SQL Server 2022 語法：單欄 IS DISTINCT FROM —— Babelfish 6.1 不支援（syntax error near 'DISTINCT'）",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: syntax error near 'DISTINCT' at line 6 and character position 18"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ }
+}

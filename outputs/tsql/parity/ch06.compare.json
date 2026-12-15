@@ -1,0 +1,174 @@
+{
+ "Q51": {
+  "tag": "R",
+  "note": "WITH RECURSIVE ... SEARCH DEPTH FIRST BY 無對應 -> 遞迴時累積零補位的 sort key，最後 ORDER BY sort_key；repeat -> REPLICATE",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 14,
+  "pg_errors": [],
+  "pg_rows": 14,
+  "status": "rewritten"
+ },
+ "Q52": {
+  "tag": "R",
+  "note": "去掉 RECURSIVE 關鍵字、加深度保護",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 8,
+  "pg_errors": [],
+  "pg_rows": 8,
+  "status": "rewritten"
+ },
+ "Q53": {
+  "tag": "R",
+  "note": "去掉 RECURSIVE、加深度保護（lvl < 20）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q53-depth": {
+  "tag": "R",
+  "note": "同上",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q54": {
+  "tag": "R",
+  "note": "::numeric -> CAST(... AS decimal(18,4))（T-SQL 同樣要求錨點與遞迴項型別一致）；加深度保護",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 10,
+  "pg_errors": [],
+  "pg_rows": 10,
+  "status": "rewritten"
+ },
+ "Q55": {
+  "tag": "R",
+  "note": "去掉 RECURSIVE、加深度保護",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q56": {
+  "tag": "R",
+  "note": "CYCLE ... SET is_cycle USING path 無對應 -> 手工維護 path 字串；重訪即標記 is_cycle 並不再往下展開",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "rewritten"
+ },
+ "Q56-cycle-pg": {
+  "tag": "R",
+  "note": "同上；COUNT(*) FILTER -> SUM(CASE)；path::text 的 PG 陣列格式 {(a),(b)} 以字串拼出",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q57": {
+  "tag": "R",
+  "note": "固定 3 跳的環不需遞迴 -> 三次自連接（DISTINCT 邊）；a 取最小帳號去旋轉重複",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q57-chrono": {
+  "tag": "S",
+  "note": "三筆轉帳依時間先後，純 JOIN 語法相同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "same"
+ },
+ "Q57-pggql-pg": {
+  "tag": "P",
+  "note": "pg_available_extensions 為 PG 目錄（pg_gql 擴充檢查）",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q58": {
+  "tag": "R",
+  "note": "SEARCH BREADTH FIRST + LIMIT 1 -> 遞迴累積 path 字串、hops < 6 保護，最後 ORDER BY hops, route + TOP 1；array_to_string -> 直接拼 '->'；<> ALL (path) -> CHARINDEX = 0（帳號皆 3 碼，無歧義）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q59": {
+  "tag": "S",
+  "note": "相關純量子查詢，語法相同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "same"
+ },
+ "Q59-common": {
+  "tag": "S",
+  "note": "INTERSECT 語法相同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "same"
+ },
+ "Q60": {
+  "tag": "R",
+  "note": "TRUE -> 1；去掉 RECURSIVE、加深度保護；string_agg(DISTINCT ... ORDER BY) -> 先 DISTINCT 再 STRING_AGG WITHIN GROUP",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q60-longest": {
+  "tag": "R",
+  "note": "FETCH FIRST 3 ROWS ONLY -> TOP (3)（本題無並列問題）；去掉 RECURSIVE、加深度保護",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ }
+}

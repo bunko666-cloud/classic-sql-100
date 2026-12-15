@@ -1,0 +1,267 @@
+{
+ "Q81": {
+  "tag": "R",
+  "note": "LIMIT -> TOP；to_char(..,'MM-DD HH24:MI') -> CONVERT(120) 取子字串",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q82-optimistic-pg": {
+  "tag": "N",
+  "note": "(DML 步驟，僅判斷成敗) 暫存表 + UPDATE ... OUTPUT（含常值欄位）取代 RETURNING；0 列的第二次 UPDATE 不輸出列",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q82": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q83-p1": {
+  "tag": "R",
+  "note": "Keyset：LIMIT -> TOP；to_char -> CONVERT(120) 前 16 碼",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q83-p2": {
+  "tag": "R",
+  "note": "列值比較 (a,b) < (x,y) 在 T-SQL 不存在 -> a < x OR (a = x AND b < y)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q83-p3": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q83-offset": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q83-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN (COSTS OFF) 為 PG 專屬；Babelfish 的對應功能見 Q83-showplan",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q84": {
+  "tag": "R",
+  "note": "EXTRACT -> YEAR()/MONTH()；半開區間用 +08:00 datetimeoffset 常值",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q84-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN 為 PG 專屬；見 Q84-showplan",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q84-fbi-pg": {
+  "tag": "D",
+  "note": "PG 拒絕對 timestamptz 建 EXTRACT 函式索引（非 IMMUTABLE）；Babelfish 則接受「計算欄位 + 索引」（YEAR(datetimeoffset)），行為不同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "differs",
+  "diff": [
+   {
+    "pg": "NOTICE:  Q84 函式索引失敗：SQLSTATE 42P17 / functions in index expression must be marked IMMUTABLE",
+    "ts": "result|indexed_rows"
+   }
+  ],
+  "diff_len": [
+   1,
+   2
+  ]
+ },
+ "Q85": {
+  "tag": "S",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q85-plan-pg": {
+  "tag": "P",
+  "note": "計畫裡的 ::text 轉型是 PG 專屬輸出",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q85-strict-pg": {
+  "tag": "D",
+  "note": "文字欄位比數字：PG 回 42883（不做隱性轉型）；T-SQL 會把 sku 轉 int（資料型別優先序），Babelfish 於執行期報轉型錯誤——同樣是錯誤，但錯誤碼與訊息不同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: invalid input syntax for type integer: \"SKU-3C-001\""
+  ],
+  "ts_rows": 1,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "differs"
+ },
+ "Q86": {
+  "tag": "R",
+  "note": "PREPARE/EXECUTE + bigint[] 參數 -> 字串參數 + STRING_SPLIT（TVP 無法由 usql 綁定）；PG 端 usql 對 EXECUTE 不顯示列，另以 PG 18.4 等價寫法比對；Babelfish 的 filtered index + INCLUDE 見 Q87-showplan",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q87-indexed-rows": {
+  "tag": "P",
+  "note": "pg_class.reltuples 為 PG 目錄；T-SQL 無對等欄位（見 Q89-estimate-tsql）",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q88-or": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 8,
+  "pg_errors": [],
+  "pg_rows": 8,
+  "status": "rewritten"
+ },
+ "Q88-union": {
+  "tag": "R",
+  "note": "IS DISTINCT FROM 不支援 -> (customer_id IS NULL OR customer_id <> 1)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 8,
+  "pg_errors": [],
+  "pg_rows": 8,
+  "status": "rewritten"
+ },
+ "Q88-plan-pg": {
+  "tag": "P",
+  "note": "EXPLAIN 為 PG 專屬",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q89": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q89-estimate-pg": {
+  "tag": "P",
+  "note": "ANALYZE + pg_class.reltuples 為 PG 專屬；見 Q89-estimate-tsql / Q89-updatestats",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q90-seed-check": {
+  "tag": "R",
+  "note": "",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 28,
+  "pg_errors": [],
+  "pg_rows": 28,
+  "status": "rewritten"
+ },
+ "Q89-estimate-tsql": {
+  "tag": null,
+  "note": "",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "status": "extra-ok"
+ },
+ "Q87-showplan": {
+  "tag": "N",
+  "note": "額外：filtered index + INCLUDE（T-SQL 的部分索引）可建立；SET BABELFISH_SHOWPLAN_ALL 輸出 PG 計畫文字（含不固定的解析耗時，不比對）",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "status": "extra-ok"
+ },
+ "Q84-showplan": {
+  "tag": "N",
+  "note": "額外：函式包欄位 vs 半開區間的計畫",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 14,
+  "status": "extra-ok"
+ },
+ "Q89-updatestats": {
+  "tag": "U",
+  "note": "額外：ANALYZE 的 T-SQL 對應 UPDATE STATISTICS（Babelfish 不支援）",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: 'UPDATE STATISTICS' is not currently supported in Babelfish",
+   "error: sqlserver: 3903: ROLLBACK can only be used in transaction blocks"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ }
+}

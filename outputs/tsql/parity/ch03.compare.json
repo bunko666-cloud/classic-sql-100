@@ -1,0 +1,181 @@
+{
+ "Q21": {
+  "tag": "R",
+  "note": "另：SUM() 回傳 numeric(38,8)，再 /7 會 Arithmetic overflow（SQL Server 會自動降 scale）-> 先 CAST 成 decimal(18,2)。RANGE BETWEEN INTERVAL '6 days' PRECEDING 在 T-SQL 不存在（SQL Server 也只允許 UNBOUNDED/CURRENT ROW）-> 相關子查詢按日期區間加總；ROWS 版不變",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "rewritten"
+ },
+ "Q22": {
+  "tag": "R",
+  "note": "generate_series -> 遞迴 CTE（以 < 終點為深度保護）；date_trunc('month') -> DATEFROMPARTS；具名 WINDOW -> 每個 OVER 重寫",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q23": {
+  "tag": "R",
+  "note": "CONVERT(varchar, datetimeoffset, 108) 在 Babelfish 會忽略 style（回傳整串日期時間），改先 CAST 成 time。readings[1] 陣列下標 -> JSON_VALUE(readings,'$[0]')（Babelfish 的 JSON null 會回字串 'null'，需 NULLIF）；LAST_VALUE ... IGNORE NULLS 改走 COUNT 分組的經典寫法（IGNORE NULLS 見 Q23-ignore-nulls）",
+  "in_pg": true,
+  "in_ts": true,
+  "pg_ref": "PG18-equivalent",
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q23-classic-pg": {
+  "tag": "R",
+  "note": "經典寫法在 T-SQL 原樣可用（JSON_VALUE 取代陣列下標）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q24-detail": {
+  "tag": "R",
+  "note": "DATE - DATE -> DATEDIFF(DAY, 前, 後)；具名 WINDOW -> 內嵌",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q24": {
+  "tag": "R",
+  "note": "日期相減 -> DATEDIFF；GROUP BY 1 -> 包一層取別名；AVG(int) 在 T-SQL 是整數平均（PG 為 numeric）-> 先 CAST 成 decimal",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q25": {
+  "tag": "R",
+  "note": "USING -> ON；SELECT * 在 CTE 內照用",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 13,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "rewritten"
+ },
+ "Q26": {
+  "tag": "R",
+  "note": "COUNT(DISTINCT x) FILTER (WHERE ...) -> COUNT(DISTINCT CASE WHEN ... THEN x END)；DATE + int -> DATEADD",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 3,
+  "pg_errors": [],
+  "pg_rows": 3,
+  "status": "rewritten"
+ },
+ "Q27": {
+  "tag": "R",
+  "note": "LEFT JOIN LATERAL ... ON TRUE -> OUTER APPLY；+ INTERVAL '24 hours' -> DATEADD(HOUR, 24, ...)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q28": {
+  "tag": "R",
+  "note": "AVG(...) FILTER (WHERE ...) -> AVG(CASE WHEN ... THEN ... END)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q29": {
+  "tag": "R",
+  "note": "generate_series -> 遞迴 CTE；boolean 欄位 -> 0/1；bool_and -> MIN(0/1)；INTERVAL -> DATEADD；具名 WINDOW -> 內嵌",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 1,
+  "pg_errors": [],
+  "pg_rows": 1,
+  "status": "rewritten"
+ },
+ "Q29-two": {
+  "tag": "R",
+  "note": "同上，視窗改 1 PRECEDING",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 4,
+  "pg_errors": [],
+  "pg_rows": 4,
+  "status": "rewritten"
+ },
+ "Q29-grid": {
+  "tag": "R",
+  "note": "string_agg(... ORDER BY ym) -> STRING_AGG(...) WITHIN GROUP (ORDER BY ym)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q30": {
+  "tag": "R",
+  "note": "EXTRACT(EPOCH FROM a - b) -> DATEDIFF(SECOND, b, a)；to_char -> CONVERT(...,120) 取子字串",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "rewritten"
+ },
+ "Q23-ignore-nulls": {
+  "tag": "U",
+  "note": "SQL Server 2022 的 LAST_VALUE(x) IGNORE NULLS OVER (...)",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q23",
+  "pg_ref": "PG18-equivalent",
+  "ts_errors": [
+   "error: sqlserver: 11717: syntax error near 'OVER' at line 4 and character position 99"
+  ],
+  "ts_rows": 0,
+  "pg_errors": [],
+  "pg_rows": 13,
+  "status": "unsupported"
+ },
+ "Q24-int-avg": {
+  "tag": "D",
+  "note": "陷阱示範：直接 AVG(int) 在 T-SQL 回傳整數（截斷），PG 回 numeric",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "status": "extra-differs"
+ }
+}

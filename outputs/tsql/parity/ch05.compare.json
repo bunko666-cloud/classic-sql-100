@@ -1,0 +1,178 @@
+{
+ "Q41": {
+  "tag": "R",
+  "note": "a.stay_period && b.stay_period -> a.check_in < b.check_out AND b.check_in < a.check_out；交集 * -> 取較晚的入住與較早的退房（CASE）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q42-constraint-pg": {
+  "tag": "P",
+  "note": "pg_constraint / pg_get_constraintdef 為 PG 目錄；T-SQL 無 EXCLUDE 約束（見 Q42-exclude-attempt）",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q42-demo-pg": {
+  "tag": "P",
+  "note": "示範 EXCLUDE USING gist 擋下重疊 CONFIRMED（SQLSTATE 23P01）；T-SQL 沒有等價約束，只能用觸發程序或 SERIALIZABLE 交易內檢查",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q42": {
+  "tag": "S",
+  "note": "還原後核對：Seed 仍為 15 筆、CONFIRMED 重疊組數為 0（Babelfish 版因無約束，此為純查詢核對）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "same"
+ },
+ "Q43": {
+  "tag": "R",
+  "note": "僅 schema 前綴與 to_char -> CONVERT；掃描線邏輯相同",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 20,
+  "pg_errors": [],
+  "pg_rows": 20,
+  "status": "rewritten"
+ },
+ "Q43-peak": {
+  "tag": "R",
+  "note": "同上",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q44-detail": {
+  "tag": "R",
+  "note": "stay_period * daterange(valid_from, valid_to)（valid_to NULL = 無上限）-> 兩欄位比較 + CASE 取交集",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q44": {
+  "tag": "R",
+  "note": "LEFT JOIN LATERAL ... ON TRUE -> OUTER APPLY；無費率列時 PG 的 daterange(NULL,NULL) 為無界 -> 交集等於整段住宿，故 CASE 以 h 為 NULL 時取住宿本身（重現 PG 行為）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 15,
+  "pg_errors": [],
+  "pg_rows": 15,
+  "status": "rewritten"
+ },
+ "Q45": {
+  "tag": "R",
+  "note": "FILTER + @> -> MAX(CASE WHEN valid_from <= d AND (valid_to IS NULL OR d < valid_to) ...)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 7,
+  "pg_errors": [],
+  "pg_rows": 7,
+  "status": "rewritten"
+ },
+ "Q46": {
+  "tag": "R",
+  "note": "日期相減 -> DATEDIFF",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 2,
+  "pg_errors": [],
+  "pg_rows": 2,
+  "status": "rewritten"
+ },
+ "Q46-rangeagg-pg": {
+  "tag": "P",
+  "note": "range_agg 與 multirange 為 PG 專屬型別；T-SQL 的等價做法即上面 Q46 的 LEAD 缺口/重疊檢查",
+  "in_pg": true,
+  "in_ts": true,
+  "status": "pg-only"
+ },
+ "Q47": {
+  "tag": "R",
+  "note": "兩條費率軸交集：a.p && b.p 與 a.p * b.p -> 比較 + CASE（上界 NULL = 無上限，取另一邊）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q48": {
+  "tag": "R",
+  "note": "datemultirange 差集 -> 7/1~7/30 逐日日曆排除被占用日，再分島取 >= 3 晚（free_to 為最後空檔日 + 1）",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 8,
+  "pg_errors": [],
+  "pg_rows": 8,
+  "status": "rewritten"
+ },
+ "Q49": {
+  "tag": "R",
+  "note": "tsrange 交集 + generate_series(逐日) + ISODOW -> 數字表（0~9 天，深度保護）+ 以 1900-01-01（週一）為基準的 DATEDIFF % 7 判斷週一至週五 + CASE 取交集；Dy -> LEFT(DATENAME(WEEKDAY),3)",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 6,
+  "pg_errors": [],
+  "pg_rows": 6,
+  "status": "rewritten"
+ },
+ "Q50": {
+  "tag": "R",
+  "note": "LATERAL generate_series 逐日展開 + tsrange 交集 -> 數字表 + CASE 取交集，保留交集非空者",
+  "in_pg": true,
+  "in_ts": true,
+  "ts_errors": [],
+  "ts_rows": 9,
+  "pg_errors": [],
+  "pg_rows": 9,
+  "status": "rewritten"
+ },
+ "Q41-greatest": {
+  "tag": "R",
+  "note": "SQL Server 2022 的 GREATEST/LEAST（Babelfish 是否支援，測試之）",
+  "in_pg": true,
+  "in_ts": true,
+  "alias": "Q41",
+  "ts_errors": [],
+  "ts_rows": 5,
+  "pg_errors": [],
+  "pg_rows": 5,
+  "status": "rewritten"
+ },
+ "Q42-exclude-attempt": {
+  "tag": "U",
+  "note": "EXCLUDE 約束 DDL 在 T-SQL / Babelfish 都不存在（語法錯誤）；以 CREATE TABLE 試之，不動既有表",
+  "in_pg": false,
+  "in_ts": true,
+  "ts_errors": [
+   "error: sqlserver: 33557097: syntax error near 'exclude' at line 6 and character position 84"
+  ],
+  "ts_rows": 0,
+  "status": "extra-unsupported"
+ }
+}
