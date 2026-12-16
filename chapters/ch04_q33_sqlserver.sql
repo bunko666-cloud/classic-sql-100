@@ -1,4 +1,4 @@
--- Q33-list-pg 的真 SQL Server 2025 可執行寫法（Babelfish 端待補驗）。
+-- Q33-list-pg 的真 SQL Server 2025 可執行寫法（Babelfish 6.1.0 已補驗，結果相同（2026-12-16））。
 -- 原寫法在遞迴成員內使用聚合子查詢 WHERE n < (SELECT MAX(...))：Babelfish 6.1.0 可執行，
 -- 真 SQL Server 回 467「GROUP BY, HAVING, or aggregate functions are not allowed in the recursive part of a recursive common table expression」。
 -- 改法：MIN/MAX 先算在非遞迴 CTE b，遞迴成員只連 b。遞迴深度由 r.n < b.hi 保護。

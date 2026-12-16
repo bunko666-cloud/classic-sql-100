@@ -55,7 +55,7 @@
 |---|---|---|---|
 | Q31 | 經典 Gaps & Islands：每位使用者的「最長連續登入天數」 | 🔁 改寫後結果相同 | DATE - ROW_NUMBER()::int -> DATEADD(DAY, -ROW_NUMBER() OVER (...), 日期) |
 | Q32 | 容許「中斷 1 天補簽」的最長連續打卡天數 | 🔁 改寫後結果相同 | DATE - DATE -> DATEDIFF；DISTINCT ON -> ROW_NUMBER |
-| Q33 | 找出訂單編號或發票號碼中的「漏號區間（Missing Ranges）」 | 🔁 改寫後結果相同 | LEAD 找缺口，語法相同；Q33-list-pg 的遞迴 CTE 內含聚合子查詢，真 SQL Server 回 467，改寫版見 chapters/ch04_q33_sqlserver.sql（Babelfish 端待補驗） |
+| Q33 | 找出訂單編號或發票號碼中的「漏號區間（Missing Ranges）」 | 🔁 改寫後結果相同 | LEAD 找缺口，語法相同；Q33-list-pg 的遞迴 CTE 內含聚合子查詢，真 SQL Server 回 467，改寫版見 chapters/ch04_q33_sqlserver.sql（Babelfish 6.1.0 已補驗，結果相同（2026-12-16）） |
 | Q34 | 合併重疊或相鄰的時間區間（例如會員有效訂閱期合併） | 🔁 改寫後結果相同 | range_agg(daterange) 無對應 -> 以「前面最大 check_out」判斷是否與前段重疊/相鄰，累計旗標分島後取 MIN/MAX（半開區間：check_in = 前段 check_out 視為相鄰合併） ｜PG 專屬子題：Q34-multirange-pg |
 | Q35 | 找出「連續上漲至少 3 天」的股票波段起訖日與漲幅 | 🔁 改寫後結果相同 | 僅 schema 前綴與 to_char -> CONVERT；其餘（LAG、SUM OVER、HAVING）相同 |
 | Q36 | 股價「V 型反轉」偵測（連跌後連漲的谷底日期與反彈幅度） | 🔁 改寫後結果相同 | IS NOT DISTINCT FROM -> (a = b OR (a IS NULL AND b IS NULL))；array_agg(...ORDER BY ... DESC)[1] -> ROW_NUMBER 標記該段最後一列；具名 WINDOW -> 內嵌 |

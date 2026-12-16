@@ -48,7 +48,7 @@ ORDER BY gap_start;
 \echo '### Q33-list-pg'
 -- @R generate_series -> 遞迴 CTE（終點為深度保護）+ EXCEPT
 -- [可攜性] 遞迴成員內含聚合子查詢（SELECT MAX(...)）：Babelfish 6.1.0 可執行，真 SQL Server 2025 回 467。本腳本維持原樣以對應已發布輸出；
--- 真 SQL Server 請改用 chapters/ch04_q33_sqlserver.sql（MIN/MAX 先算在非遞迴 CTE；Babelfish 端待補驗）。
+-- 真 SQL Server 請改用 chapters/ch04_q33_sqlserver.sql（MIN/MAX 先算在非遞迴 CTE；Babelfish 6.1.0 已補驗，結果相同（2026-12-16））。
 WITH r AS (SELECT MIN(event_id) AS n FROM events.app_events
            UNION ALL SELECT n + 1 FROM r WHERE n < (SELECT MAX(event_id) FROM events.app_events))
 SELECT n AS missing_id FROM r
